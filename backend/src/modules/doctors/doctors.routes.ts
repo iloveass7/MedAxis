@@ -119,7 +119,10 @@ export function doctorRoutes({ db }: AppContext): Router {
         : doctor.sessions.length > 0
           ? 1
           : 2;
-    res.json(results.sort((a, b) => rank(a) - rank(b)));
+    const firstStart = (doctor: (typeof results)[number]) =>
+      doctor.sessions[0]?.startsAt.getTime() ?? Infinity;
+    // Within each group, the doctor who can be seen soonest comes first.
+    res.json(results.sort((a, b) => rank(a) - rank(b) || (firstStart(a) < firstStart(b) ? -1 : 1)));
   });
 
   router.put('/:id', requireRole('DOCTOR', 'RECEPTIONIST'), async (req, res) => {

@@ -22,7 +22,7 @@ A cancelled serial can be booked again until the queue has passed it. After that
 ## Queue
 `BOOKED → CHECKED_IN → IN_CONSULTATION → COMPLETED`, or `SKIPPED`, `NO_SHOW`, `CANCELLED`.
 
-- Estimated wait = people ahead × today's average consultation time (slot length until there is data) + announced delay. Always labelled an estimate.
+- Estimated wait = people ahead × today's average consultation time (slot length until three patients have been seen) + announced delay, plus the time until the session starts. People ahead includes booked patients who have not arrived yet. An announced delay ends when the next patient is called. Always labelled an estimate.
 - "Call next" takes the checked-in patient with the lowest queue position. The position starts equal to the serial.
 - A skipped patient can rejoin at the desk and is placed after the next two waiting patients. The serial does not change.
 - Public screens show serial numbers only, no names.

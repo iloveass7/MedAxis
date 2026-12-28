@@ -7,6 +7,8 @@ type QueueEntry = Pick<
 type QueueSession = Pick<Session, 'startsAt' | 'slotMinutes' | 'delayMinutes'>;
 
 const MINUTE_MS = 60_000;
+/** One very short or long visit should not swing everyone's estimate. */
+const VISITS_NEEDED = 3;
 
 export function inQueueOrder<T extends QueueEntry>(entries: T[]): T[] {
   return entries.toSorted(
@@ -14,14 +16,14 @@ export function inQueueOrder<T extends QueueEntry>(entries: T[]): T[] {
   );
 }
 
-/** Today's average consultation, or the planned slot length until someone has finished. */
+/** Today's average consultation, or the planned slot length until enough people have been seen. */
 export function averageMinutes(session: QueueSession, entries: QueueEntry[]): number {
   const minutes = entries.flatMap(({ status, calledAt, finishedAt }) =>
     status === 'COMPLETED' && calledAt && finishedAt
       ? [(finishedAt.getTime() - calledAt.getTime()) / MINUTE_MS]
       : [],
   );
-  if (minutes.length === 0) return session.slotMinutes;
+  if (minutes.length < VISITS_NEEDED) return session.slotMinutes;
   return Math.max(1, minutes.reduce((sum, value) => sum + value, 0) / minutes.length);
 }
 

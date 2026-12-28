@@ -24,10 +24,10 @@ const entry = (serialNo: number, status: AppointmentStatus, minutes?: number) =>
 describe('queue rules', () => {
   const session = { startsAt: new Date('2027-01-05T09:00:00Z'), slotMinutes: 10, delayMinutes: 0 };
 
-  it('uses the slot length until someone has finished, then the real average', () => {
-    expect(averageMinutes(session, [entry(1, 'IN_CONSULTATION')])).toBe(10);
-    const done = [entry(1, 'COMPLETED', 6), entry(2, 'COMPLETED', 12), entry(3, 'SKIPPED', 40)];
-    expect(averageMinutes(session, done)).toBe(9);
+  it('uses the slot length until three visits are done, then the real average', () => {
+    const two = [entry(1, 'COMPLETED', 6), entry(2, 'COMPLETED', 12), entry(3, 'SKIPPED', 40)];
+    expect(averageMinutes(session, two)).toBe(10);
+    expect(averageMinutes(session, [...two, entry(4, 'COMPLETED', 9)])).toBe(9);
   });
 
   it('estimates from the people ahead and the announced delay', () => {
