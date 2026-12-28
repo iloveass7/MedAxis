@@ -190,7 +190,9 @@ describe('append-only records', () => {
 
   it('refuses to change or delete a payment, or to record one that is not positive', async () => {
     const [user, patient] = await Promise.all([createUser(), createPatient()]);
-    const invoice = await db.invoice.create({ data: { patientId: patient.id, branchId } });
+    const invoice = await db.invoice.create({
+      data: { number: randomUUID(), patientId: patient.id, branchId },
+    });
     const pay = (amountPaisa: number) =>
       db.payment.create({
         data: {

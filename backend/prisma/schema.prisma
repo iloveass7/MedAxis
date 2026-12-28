@@ -418,6 +418,7 @@ model LabEvent {
 }
 
 model Invoice {
+  number             String        @unique
   id                 String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   patientId          String        @map("patient_id") @db.Uuid
   branchId           String        @map("branch_id") @db.Uuid

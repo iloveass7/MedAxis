@@ -171,6 +171,7 @@ erDiagram
   }
   INVOICE {
     uuid id PK
+    string number UK
     uuid patient_id FK
     uuid branch_id FK
     int discount_paisa
@@ -255,5 +256,5 @@ These depend on several rows, so the service locks the parent row (`SELECT ... F
 
 ## Conventions
 - Times stored as `timestamptz` (UTC), shown in Asia/Dhaka.
-- Money stored as integer paisa. Balance is calculated from items, discount and payments.
+- Money stored as integer paisa. The `invoice_balances` view calculates every balance from items, discount and payments, so no stored total can go stale.
 - Phone is not unique. At the desk, reception searches by phone, name and date of birth before creating a record. Accounts are never linked to an existing record automatically.
