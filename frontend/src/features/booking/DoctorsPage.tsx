@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Clock, MapPin } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
+import { Rating } from '../../components/Rating';
 import {
   Badge,
   Button,
@@ -19,6 +20,7 @@ import { dhakaDay, formatDate, formatMoney, formatSerial, formatTime } from '../
 import { LIVE_BACKUP_MS } from '../../lib/live';
 import type { Branch, DoctorResult, OpenSession } from '../../lib/types';
 import { useAction } from '../../lib/useAction';
+import { DoctorReviewsModal } from './DoctorReviewsModal';
 
 const dayLabel = (startsAt: string) =>
   dhakaDay(startsAt) === dhakaDay() ? 'Today' : formatDate(startsAt);
@@ -133,6 +135,7 @@ function DoctorCard({
   onBook: (session: OpenSession) => void;
 }) {
   const [showAll, setShowAll] = useState(false);
+  const [readingReviews, setReadingReviews] = useState(false);
   const matching = doctor.sessions.filter((session) => session.matches);
   const onlyAlternatives = filtered && matching.length === 0 && doctor.sessions.length > 0;
   const list = showAll || onlyAlternatives ? doctor.sessions : matching;
@@ -145,6 +148,15 @@ function DoctorCard({
           <h2 className="text-base font-semibold">{doctor.name}</h2>
           <p className="text-xs font-semibold text-teal-700">{doctor.specialty}</p>
           <p className="text-on-surface-variant mt-0.5 font-mono text-xs">{doctor.bmdcNumber}</p>
+          {doctor.rating && (
+            <button
+              type="button"
+              onClick={() => setReadingReviews(true)}
+              className="mt-1 cursor-pointer rounded-sm hover:underline"
+            >
+              <Rating {...doctor.rating} />
+            </button>
+          )}
         </div>
         <p className="font-semibold tabular-nums">{formatMoney(doctor.feePaisa)}</p>
       </div>
@@ -180,6 +192,9 @@ function DoctorCard({
           </Button>
         )}
       </div>
+      {readingReviews && (
+        <DoctorReviewsModal doctor={doctor} onClose={() => setReadingReviews(false)} />
+      )}
     </Card>
   );
 }

@@ -15,6 +15,7 @@ import { InvoicesPage } from './features/billing/InvoicesPage';
 import { AppointmentsPage } from './features/booking/AppointmentsPage';
 import { DoctorsPage } from './features/booking/DoctorsPage';
 import { LiveQueuePage } from './features/booking/LiveQueuePage';
+import { DashboardPage } from './features/dashboard/DashboardPage';
 import { LandingPage } from './features/landing/LandingPage';
 import { NotFoundPage } from './features/landing/NotFoundPage';
 import { BillsPage } from './features/patient/BillsPage';
@@ -71,6 +72,7 @@ export function App() {
               <Route path="collection" element={<FinanceReportPage />} />
             </Route>
             <Route path="admin" element={<RequireAccess roles={['ADMIN']} />}>
+              <Route path="dashboard" element={<DashboardPage />} />
               <Route path="staff" element={<StaffPage />} />
               <Route path="branches" element={<BranchesPage />} />
               <Route path="emails" element={<EmailsPage />} />

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AppointmentStatus, SessionStatus } from '../src/generated/prisma/client.js';
+import { assertUtc } from '../src/lib/prisma.js';
 import { createTestDatabase } from './test-database.js';
 
 // These write straight to the database, to prove it protects itself when the API has a bug.
@@ -79,6 +80,17 @@ function book(
     },
   });
 }
+
+describe('times', () => {
+  it('are saved as the exact moment, whatever zone the database server uses', async () => {
+    await assertUtc(db);
+    const session = await createSession((await createDoctor()).id);
+    const [row] = await db.$queryRaw<{ seconds: number }[]>`
+      SELECT extract(epoch FROM starts_at)::float8 AS seconds
+      FROM sessions WHERE id = ${session.id}::uuid`;
+    expect(row!.seconds * 1000).toBe(session.startsAt.getTime());
+  });
+});
 
 describe('appointments', () => {
   it('allows one active patient per serial', async () => {

@@ -5,6 +5,7 @@ import {
   ChartColumn,
   FileText,
   FlaskConical,
+  LayoutDashboard,
   ListOrdered,
   LogOut,
   Mail,
@@ -48,6 +49,7 @@ export const navItems: NavItem[] = [
   { to: '/lab-orders', label: 'Lab orders', icon: FlaskConical, roles: ['RECEPTIONIST'] },
   { to: '/phone-list', label: 'Patients to phone', icon: Phone, roles: ['RECEPTIONIST'] },
   { to: '/profile', label: 'My profile', icon: UserRound, roles: ['PATIENT'] },
+  { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['ADMIN'] },
   { to: '/admin/staff', label: 'Staff', icon: UsersRound, roles: ['ADMIN'] },
   { to: '/admin/branches', label: 'Branches', icon: Building2, roles: ['ADMIN'] },
   {

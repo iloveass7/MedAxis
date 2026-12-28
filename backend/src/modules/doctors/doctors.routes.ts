@@ -6,6 +6,7 @@ import { idParams, idSchema } from '../../lib/validation.js';
 import { actorOf, forbidden, requireRole } from '../../middleware/authenticate.js';
 import { recordAudit } from '../audit/audit.service.js';
 import { findAvailability } from '../booking/availability.js';
+import { findRatings } from '../reviews/ratings.js';
 
 const SEARCH_DAYS = 7;
 
@@ -84,14 +85,21 @@ export function doctorRoutes({ db }: AppContext): Router {
       }),
       branchId ? db.branch.findUnique({ where: { id: branchId } }) : null,
     ]);
-    const availability = await findAvailability(
-      db,
-      doctors.flatMap((doctor) => doctor.sessions.map(({ id }) => id)),
-    );
+    const [availability, ratings] = await Promise.all([
+      findAvailability(
+        db,
+        doctors.flatMap((doctor) => doctor.sessions.map(({ id }) => id)),
+      ),
+      findRatings(
+        db,
+        doctors.map(({ id }) => id),
+      ),
+    ]);
 
     const results = doctors.map(({ staff, sessions, staffId: _staffId, ...doctor }) => ({
       ...doctor,
       name: staff.name,
+      rating: ratings.get(doctor.id) ?? null,
       sessions: sessions
         .map(({ branch, ...session }) => ({
           id: session.id,

@@ -9,12 +9,14 @@ import { auditRoutes } from './modules/audit/audit.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { billingRoutes } from './modules/billing/billing.routes.js';
 import { branchRoutes } from './modules/branches/branches.routes.js';
+import { dashboardRoutes } from './modules/dashboard/dashboard.routes.js';
 import { doctorRoutes } from './modules/doctors/doctors.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { labRoutes } from './modules/lab/lab.routes.js';
 import { notificationRoutes } from './modules/notifications/notifications.routes.js';
 import { patientRoutes } from './modules/patients/patients.routes.js';
 import { appointmentRoutes, sessionQueueRoutes } from './modules/queue/queue.routes.js';
+import { appointmentReviewRoutes, doctorReviewRoutes } from './modules/reviews/reviews.routes.js';
 import { sessionRoutes } from './modules/sessions/sessions.routes.js';
 import { staffRoutes } from './modules/staff/staff.routes.js';
 
@@ -39,9 +41,10 @@ export function createApp(ctx: AppContext): Express {
   app.use('/api/patients', patientRoutes(ctx));
   app.use('/api/branches', branchRoutes(ctx));
   app.use('/api/staff', staffRoutes(ctx));
-  app.use('/api/doctors', doctorRoutes(ctx));
+  app.use('/api/doctors', doctorRoutes(ctx), doctorReviewRoutes(ctx));
   app.use('/api/sessions', sessionRoutes(ctx), sessionQueueRoutes(ctx));
-  app.use('/api/appointments', appointmentRoutes(ctx));
+  app.use('/api/appointments', appointmentRoutes(ctx), appointmentReviewRoutes(ctx));
+  app.use('/api/dashboard', dashboardRoutes(ctx));
   app.use('/api/billing', billingRoutes(ctx));
   app.use('/api/lab', labRoutes(ctx));
   app.use('/api/notifications', notificationRoutes(ctx));
