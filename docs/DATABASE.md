@@ -132,6 +132,7 @@ erDiagram
     uuid patient_id FK
     uuid branch_id FK
     uuid created_by FK "receptionist"
+    string idempotency_key UK
   }
   LAB_ORDER_ITEM {
     uuid id PK
@@ -202,6 +203,7 @@ erDiagram
     uuid id PK
     uuid patient_id FK
     uuid session_id FK "nullable"
+    uuid branch_id FK "nullable"
     string dedupe_key UK
     string type
     string recipient
