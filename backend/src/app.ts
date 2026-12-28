@@ -14,6 +14,7 @@ import { branchRoutes } from './modules/branches/branches.routes.js';
 import { dashboardRoutes } from './modules/dashboard/dashboard.routes.js';
 import { doctorRoutes } from './modules/doctors/doctors.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
+import { catalogueRoutes } from './modules/lab/catalogue.routes.js';
 import { labRoutes } from './modules/lab/lab.routes.js';
 import { notificationRoutes } from './modules/notifications/notifications.routes.js';
 import { patientRoutes } from './modules/patients/patients.routes.js';
@@ -40,6 +41,7 @@ export function apiRouters(ctx: AppContext): [path: string, router: Router][] {
     ['/dashboard', dashboardRoutes(ctx)],
     ['/billing', billingRoutes(ctx)],
     ['/lab', labRoutes(ctx)],
+    ['/lab', catalogueRoutes(ctx)],
     ['/notifications', notificationRoutes(ctx)],
     ['/audit-logs', auditRoutes(ctx)],
   ];

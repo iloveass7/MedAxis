@@ -6,6 +6,7 @@ import { isUniqueViolation, type Transaction } from '../../lib/prisma.js';
 import { branchRoom, userRoom } from '../../lib/realtime.js';
 import type { Actor } from '../../middleware/authenticate.js';
 import { recordAudit } from '../audit/audit.service.js';
+import { isPatientOfDoctor } from './report-access.js';
 import { createInvoice } from '../billing/billing.service.js';
 import { messages } from '../notifications/notifications.messages.js';
 import { queueNotifications } from '../notifications/notifications.service.js';
@@ -210,11 +211,13 @@ export const enterResult = (
           orderBy: { createdAt: 'desc' },
         })
       : null;
+    const fields = readFields(item.test.fields);
     await tx.labResult.create({
       data: {
         itemId,
         version: (item.results[0]?.version ?? 0) + 1,
-        values: checkValues(readFields(item.test.fields), values),
+        values: checkValues(fields, values),
+        fields,
         enteredBy: actor.userId,
         correctionReason: correction?.reason,
       },
@@ -278,9 +281,12 @@ export async function openReport(ctx: AppContext, actor: Actor, itemId: string) 
   const isPatient = actor.role === 'PATIENT';
   const { item, delivered } = await ctx.db.$transaction(async (tx) => {
     const item = await lockItem(tx, itemId);
+    const { patientId, branchId } = item.order;
     const allowed = isPatient
-      ? item.order.patientId === actor.patientId
-      : item.order.branchId === actor.branch?.id;
+      ? patientId === actor.patientId
+      : actor.role === 'DOCTOR'
+        ? await isPatientOfDoctor(tx, actor.doctorId, patientId)
+        : branchId === actor.branch?.id;
     if (!allowed) throw itemNotFound();
     if (!isReleased(item.stage)) {
       throw new AppError(409, 'NOT_READY', 'This report is not ready yet.');
@@ -329,7 +335,7 @@ export async function openReport(ctx: AppContext, actor: Actor, itemId: string) 
     approvedAt: result.approvedAt,
     approvedBy: approver?.name ?? null,
     correctionReason: result.correctionReason,
-    rows: readFields(item.test.fields).map((field) => ({
+    rows: readFields(result.fields).map((field) => ({
       ...field,
       value: values[field.key] ?? null,
       flag: values[field.key] === undefined ? null : flagOf(field, values[field.key]!),

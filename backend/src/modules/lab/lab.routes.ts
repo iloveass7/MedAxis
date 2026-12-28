@@ -6,6 +6,7 @@ import { AppError } from '../../lib/errors.js';
 import { idempotencyKeyOf, idParams, idSchema, reasonSchema } from '../../lib/validation.js';
 import { actorOf, requireRole } from '../../middleware/authenticate.js';
 import { flagOf, isReleased, readFields, readValues } from './lab.rules.js';
+import { isPatientOfDoctor } from './report-access.js';
 import {
   approveResult,
   collectSample,
@@ -169,7 +170,7 @@ export function labRoutes(ctx: AppContext): Router {
           approvedBy: result.approver?.staffProfile?.name ?? null,
           correctionReason: result.correctionReason,
           createdAt: result.createdAt,
-          rows: fields.map((field) => ({
+          rows: readFields(result.fields).map((field) => ({
             ...field,
             value: values[field.key] ?? null,
             flag: values[field.key] === undefined ? null : flagOf(field, values[field.key]!),
@@ -248,12 +249,42 @@ export function labRoutes(ctx: AppContext): Router {
     );
   });
 
-  // A POST, because opening a report changes data: it is recorded and may deliver the report.
-  router.post('/reports/:id/open', requireRole('PATIENT', 'RECEPTIONIST'), async (req, res) => {
-    res
-      .set('Cache-Control', 'no-store')
-      .json(await openReport(ctx, actorOf(req), idParams.parse(req.params).id));
+  /** Released reports from every branch, for a doctor who is treating the patient. */
+  router.get('/patients/:id/reports', requireRole('DOCTOR'), async (req, res) => {
+    const { id } = idParams.parse(req.params);
+    if (!(await isPatientOfDoctor(db, actorOf(req).doctorId, id))) {
+      throw new AppError(404, 'NOT_FOUND', 'This is not a current patient of yours.');
+    }
+    const items = await db.labOrderItem.findMany({
+      where: { order: { patientId: id }, stage: { in: ['APPROVED', 'DELIVERED'] } },
+      orderBy: { order: { createdAt: 'desc' } },
+      take: 100,
+      select: {
+        id: true,
+        test: { select: { name: true } },
+        order: { select: { createdAt: true, branch: { select: { name: true } } } },
+      },
+    });
+    res.json(
+      items.map(({ id, test, order }) => ({
+        id,
+        test: test.name,
+        branch: order.branch.name,
+        orderedAt: order.createdAt,
+      })),
+    );
   });
+
+  // A POST, because opening a report changes data: it is recorded and may deliver the report.
+  router.post(
+    '/reports/:id/open',
+    requireRole('PATIENT', 'RECEPTIONIST', 'DOCTOR'),
+    async (req, res) => {
+      res
+        .set('Cache-Control', 'no-store')
+        .json(await openReport(ctx, actorOf(req), idParams.parse(req.params).id));
+    },
+  );
 
   return router;
 }

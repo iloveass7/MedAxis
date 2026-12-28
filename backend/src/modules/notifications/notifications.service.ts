@@ -1,8 +1,14 @@
+import { randomUUID } from 'node:crypto';
 import type { AppContext } from '../../lib/context.js';
 import { DAY_MS, dhakaDay, dhakaTime } from '../../lib/dhaka-time.js';
 import type { Transaction } from '../../lib/prisma.js';
 import { placeInQueue } from '../queue/queue.rules.js';
-import { messages, type Message, type NotificationType } from './notifications.messages.js';
+import {
+  messages,
+  type AccountEmailType,
+  type Message,
+  type NotificationType,
+} from './notifications.messages.js';
 
 interface NewNotification extends Message {
   patient: { id: string; email: string | null };
@@ -29,6 +35,18 @@ export async function queueNotifications(
       status: patient.email ? ('PENDING' as const) : ('NO_EMAIL' as const),
     })),
     skipDuplicates: true,
+  });
+}
+
+/** For emails about an account rather than a patient's care. */
+export async function queueAccountEmail(
+  tx: Transaction,
+  user: { id: string; email: string },
+  type: AccountEmailType,
+  message: Message,
+): Promise<void> {
+  await tx.notification.create({
+    data: { ...message, userId: user.id, recipient: user.email, type, dedupeKey: randomUUID() },
   });
 }
 
