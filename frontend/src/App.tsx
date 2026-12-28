@@ -6,6 +6,7 @@ import { RequireAccess } from './components/RequireAccess';
 import { ServerStatusBanner } from './components/ServerStatusBanner';
 import { AuditPage } from './features/admin/AuditPage';
 import { BranchesPage } from './features/admin/BranchesPage';
+import { EmailsPage } from './features/admin/EmailsPage';
 import { StaffPage } from './features/admin/StaffPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { WelcomePage } from './features/auth/WelcomePage';
@@ -17,6 +18,7 @@ import { NotFoundPage } from './features/landing/NotFoundPage';
 import { ProfilePage } from './features/patient/ProfilePage';
 import { DisplayPage } from './features/queue/DisplayPage';
 import { QueuePage } from './features/queue/QueuePage';
+import { PhoneListPage } from './features/reception/PhoneListPage';
 import { SessionsPage } from './features/sessions/SessionsPage';
 
 export function App() {
@@ -43,9 +45,13 @@ export function App() {
               <Route path="queue" element={<QueuePage />} />
               <Route path="sessions" element={<SessionsPage />} />
             </Route>
+            <Route element={<RequireAccess roles={['RECEPTIONIST']} />}>
+              <Route path="phone-list" element={<PhoneListPage />} />
+            </Route>
             <Route path="admin" element={<RequireAccess roles={['ADMIN']} />}>
               <Route path="staff" element={<StaffPage />} />
               <Route path="branches" element={<BranchesPage />} />
+              <Route path="emails" element={<EmailsPage />} />
               <Route path="audit" element={<AuditPage />} />
             </Route>
           </Route>

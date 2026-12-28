@@ -203,3 +203,27 @@ export interface SessionQueue {
   worksAtDesk: boolean;
   appointments: QueueAppointment[];
 }
+
+export interface SentEmail {
+  id: string;
+  type: string;
+  recipient: string | null;
+  subject: string;
+  body: string;
+  status: 'PENDING' | 'SENT' | 'FAILED' | 'NO_EMAIL';
+  attempts: number;
+  lastError: string | null;
+  sendAfter: string;
+  sentAt: string | null;
+  createdAt: string;
+  patient: { name: string };
+}
+
+export interface PatientToPhone {
+  id: string;
+  type: 'SESSION_CANCELLED' | 'SESSION_DELAYED';
+  status: 'FAILED' | 'NO_EMAIL';
+  doctor: string;
+  startsAt: string;
+  patient: { name: string; phone: string; patientCode: string };
+}

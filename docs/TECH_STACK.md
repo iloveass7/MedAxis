@@ -9,9 +9,9 @@
 | Database | PostgreSQL | Transactions, partial indexes, exclusion constraints | - |
 | ORM | Prisma | Typed queries and migrations | Partial indexes and some constraints need raw SQL in migrations |
 | Validation | Zod | One schema per request, checked on the server | - |
-| Auth | Short-lived JWT + rotating refresh token in httpOnly cookie, argon2 hashing | Sessions can be revoked | More work than plain JWT |
+| Auth | Short-lived JWT + rotating refresh token in httpOnly cookie, Argon2id hashing built into Node | Sessions can be revoked | More work than plain JWT |
 | Real time | Socket.IO | Reconnects automatically, rooms per session | Needs a long-running server; several instances would need an adapter |
-| Background jobs | node-cron + outbox table | No Redis to host | Not suited to high volume |
+| Background jobs | Timer in the API + outbox table | No Redis to host. Rows are claimed with `SKIP LOCKED`, so several servers can share the work | Not suited to high volume |
 | Email | Provider with an HTTP API (e.g. Brevo) | Works where SMTP is blocked | Free limits to be checked. The demo uses a simulated sender |
 | Tests | Vitest + Supertest on a real Postgres | Concurrency cannot be tested with mocks | Slower |
 | API docs | OpenAPI / Swagger UI | Required by the brief | Must be kept current |

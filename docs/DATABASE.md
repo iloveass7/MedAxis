@@ -210,6 +210,9 @@ erDiagram
     string status "PENDING SENT FAILED NO_EMAIL"
     int attempts
     string last_error
+    timestamptz sent_at
+    timestamptz phoned_at
+    uuid phoned_by FK "nullable"
     timestamptz send_after
   }
   AUDIT_LOG {

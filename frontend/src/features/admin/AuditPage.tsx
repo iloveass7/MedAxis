@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useDeferredValue, useState } from 'react';
+import { Pager } from '../../components/Pager';
 import {
   Badge,
   Button,
@@ -102,13 +103,13 @@ export function AuditPage() {
       </Card>
       <Card>
         <QueryView query={logs}>
-          {({ items, total, pageSize }) =>
-            items.length === 0 ? (
+          {(data) =>
+            data.items.length === 0 ? (
               <Empty title="No matching entries" />
             ) : (
               <>
                 <Table head={['When', 'Who', 'What', 'Why', 'Branch', 'Details']}>
-                  {items.map((entry) => (
+                  {data.items.map((entry) => (
                     <tr key={entry.id}>
                       <td className="font-mono text-xs whitespace-nowrap">
                         {formatDateTime(entry.createdAt)}
@@ -128,29 +129,7 @@ export function AuditPage() {
                     </tr>
                   ))}
                 </Table>
-                <div className="mt-4 flex items-center justify-between">
-                  <p className="text-on-surface-variant text-xs">
-                    {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, total)} of {total}
-                  </p>
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      disabled={page === 1}
-                      onClick={() => setPage(page - 1)}
-                    >
-                      Newer
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      disabled={page * pageSize >= total}
-                      onClick={() => setPage(page + 1)}
-                    >
-                      Older
-                    </Button>
-                  </div>
-                </div>
+                <Pager data={data} onChange={setPage} />
               </>
             )
           }
