@@ -11,6 +11,13 @@ export type NotificationType =
   | 'REPORT_READY'
   | 'REPORT_REMINDER';
 
+export type AccountEmailType =
+  | 'ACCOUNT_APPROVED'
+  | 'ACCOUNT_REJECTED'
+  | 'ADMIN_INVITED'
+  | 'EMAIL_CONFIRMATION'
+  | 'PASSWORD_RESET';
+
 export interface Message {
   subject: string;
   body: string;
@@ -28,6 +35,44 @@ const compose = (name: string, ...paragraphs: string[]) =>
   [`Dear ${name},`, ...paragraphs, 'MedAxis'].join('\n\n');
 
 export const messages = {
+  accountApproved: (name: string, link: string): Message => ({
+    subject: 'Your MedAxis account is approved',
+    body: compose(name, 'An admin has approved your account.', `Sign in here: ${link}`),
+  }),
+  accountRejected: (name: string): Message => ({
+    subject: 'Your MedAxis account was not approved',
+    body: compose(
+      name,
+      'An admin has checked your details and did not approve your account.',
+      'Please contact the branch if you think this is a mistake.',
+    ),
+  }),
+  adminInvited: (name: string, link: string): Message => ({
+    subject: 'You are now a MedAxis admin',
+    body: compose(
+      name,
+      'An admin account was created for you.',
+      `Choose your password within 3 days: ${link}`,
+    ),
+  }),
+  confirmEmail: (link: string): Message => ({
+    subject: 'Confirm your email address',
+    body: [
+      'Hello,',
+      `Please confirm that this address is yours, within 3 days: ${link}`,
+      'If you did not create a MedAxis account, you can ignore this email.',
+      'MedAxis',
+    ].join('\n\n'),
+  }),
+  passwordReset: (link: string): Message => ({
+    subject: 'Choose a new password',
+    body: [
+      'Hello,',
+      `Use this link within one hour to choose a new password: ${link}`,
+      'If you did not ask for this, ignore this email. Your password stays the same.',
+      'MedAxis',
+    ].join('\n\n'),
+  }),
   reportReady: (name: string, branch: string, link: string): Message => ({
     subject: 'A report is ready',
     body: compose(

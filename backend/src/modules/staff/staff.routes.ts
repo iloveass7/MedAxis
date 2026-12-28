@@ -3,8 +3,9 @@ import { z } from 'zod';
 import { UserStatus } from '../../generated/prisma/client.js';
 import type { AppContext } from '../../lib/context.js';
 import { AppError } from '../../lib/errors.js';
-import { idParams, idSchema, reasonSchema } from '../../lib/validation.js';
+import { emailSchema, idParams, idSchema, nameSchema, reasonSchema } from '../../lib/validation.js';
 import { actorOf, requireRole } from '../../middleware/authenticate.js';
+import { inviteAdmin } from '../auth/account-links.service.js';
 import { decideOnStaff, setAssistedDoctors, setDepartmentHead } from './staff.service.js';
 
 const decisionSchema = z.discriminatedUnion('decision', [
@@ -20,7 +21,7 @@ export function staffRoutes(ctx: AppContext): Router {
   router.get('/', async (req, res) => {
     const { status } = z.object({ status: z.enum(UserStatus).optional() }).parse(req.query);
     const staff = await db.staffProfile.findMany({
-      where: { user: { status, role: { not: 'ADMIN' } } },
+      where: { user: { status } },
       orderBy: { name: 'asc' },
       include: {
         user: { select: { email: true, role: true, status: true, createdAt: true } },
@@ -39,6 +40,12 @@ export function staffRoutes(ctx: AppContext): Router {
         assistedDoctorIds: assists.map((assist) => assist.doctorId),
       })),
     );
+  });
+
+  router.post('/admins', async (req, res) => {
+    const data = z.object({ name: nameSchema, email: emailSchema }).parse(req.body);
+    await inviteAdmin(ctx, actorOf(req), data);
+    res.status(201).end();
   });
 
   router.get('/credentials/:id', async (req, res) => {

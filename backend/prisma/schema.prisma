@@ -80,6 +80,11 @@ enum PaymentType {
   REFUND
 }
 
+enum AccountTokenPurpose {
+  SET_PASSWORD
+  CONFIRM_EMAIL
+}
+
 enum NotificationStatus {
   PENDING
   SENT
@@ -96,6 +101,10 @@ model User {
   createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  emailConfirmedAt DateTime? @map("email_confirmed_at") @db.Timestamptz(3)
+
+  accountTokens       AccountToken[]
+  notifications       Notification[] @relation("NotificationUser")
   staffProfile        StaffProfile?
   patient             Patient?
   refreshTokens       RefreshToken[]
@@ -108,7 +117,7 @@ model User {
   labEvents           LabEvent[]
   approvedDiscounts   Invoice[]
   recordedPayments    Payment[]
-  phonedNotifications Notification[]
+  phonedNotifications Notification[] @relation("NotificationCaller")
 
   @@index([role, status])
   @@map("users")
@@ -126,6 +135,22 @@ model RefreshToken {
 
   @@index([userId])
   @@map("refresh_tokens")
+}
+
+/// A single-use link sent by email. Only a hash is stored.
+model AccountToken {
+  id        String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String              @map("user_id") @db.Uuid
+  purpose   AccountTokenPurpose
+  tokenHash String              @unique @map("token_hash")
+  expiresAt DateTime            @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime?           @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@map("account_tokens")
 }
 
 model Branch {
@@ -387,6 +412,8 @@ model LabResult {
   itemId           String    @map("item_id") @db.Uuid
   version          Int
   values           Json
+  /// The test's fields when this was entered, so later changes do not alter it.
+  fields           Json
   enteredBy        String    @map("entered_by") @db.Uuid
   approvedBy       String?   @map("approved_by") @db.Uuid
   approvedAt       DateTime? @map("approved_at") @db.Timestamptz(3)
@@ -477,7 +504,9 @@ model Payment {
 
 model Notification {
   id        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  patientId String             @map("patient_id") @db.Uuid
+  /// A notification is for a patient or for a user, such as new staff.
+  patientId String?            @map("patient_id") @db.Uuid
+  userId    String?            @map("user_id") @db.Uuid
   sessionId String?            @map("session_id") @db.Uuid
   /// The branch that phones the patient when the email cannot be delivered.
   branchId  String?            @map("branch_id") @db.Uuid
@@ -495,9 +524,10 @@ model Notification {
   phonedBy  String?            @map("phoned_by") @db.Uuid
   createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  patient Patient  @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  user    User?    @relation("NotificationUser", fields: [userId], references: [id], onDelete: Restrict)
+  patient Patient? @relation(fields: [patientId], references: [id], onDelete: Restrict)
   session Session? @relation(fields: [sessionId], references: [id], onDelete: Restrict)
-  caller  User?    @relation(fields: [phonedBy], references: [id], onDelete: Restrict)
+  caller  User?    @relation("NotificationCaller", fields: [phonedBy], references: [id], onDelete: Restrict)
 
   branch Branch? @relation(fields: [branchId], references: [id], onDelete: Restrict)
 
@@ -505,6 +535,7 @@ model Notification {
   @@index([branchId])
   @@index([sessionId])
   @@index([patientId])
+  @@index([userId])
   @@map("notifications")
 }
 
@@ -526,6 +557,7 @@ model AuditLog {
 
   @@index([entity, entityId])
   @@index([actorId, createdAt])
+  @@index([branchId, createdAt])
   @@index([createdAt])
   @@map("audit_logs")
 }

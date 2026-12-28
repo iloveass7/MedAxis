@@ -4,6 +4,8 @@ import { AppError } from '../../lib/errors.js';
 import type { Transaction } from '../../lib/prisma.js';
 import type { Actor } from '../../middleware/authenticate.js';
 import { recordAudit } from '../audit/audit.service.js';
+import { messages } from '../notifications/notifications.messages.js';
+import { queueAccountEmail } from '../notifications/notifications.service.js';
 import { endAllSessions } from '../auth/auth.service.js';
 
 type Decision = 'APPROVE' | 'REJECT' | 'SUSPEND' | 'REACTIVATE';
@@ -27,17 +29,26 @@ async function findStaff(tx: Transaction, staffId: string) {
 }
 
 export async function decideOnStaff(
-  { db, realtime }: AppContext,
+  ctx: AppContext,
   actor: Actor,
   staffId: string,
   decision: Decision,
   reason: string | undefined,
 ): Promise<void> {
+  const { db, env, outbox, realtime } = ctx;
   const { from, to, action } = decisions[decision];
   const userId = await db.$transaction(async (tx) => {
     const staff = await findStaff(tx, staffId);
     if (staff.userId === actor.userId) {
       throw new AppError(400, 'OWN_ACCOUNT', 'You cannot change your own account status.');
+    }
+    if (staff.user.role === 'ADMIN') {
+      // Two admins suspending each other at once must not leave nobody in charge.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(20261230)`;
+      const self = await tx.user.findUniqueOrThrow({ where: { id: actor.userId } });
+      if (self.status !== 'ACTIVE') {
+        throw new AppError(401, 'SIGN_IN_REQUIRED', 'Please sign in to continue.');
+      }
     }
     if (staff.user.status !== from) {
       throw new AppError(409, 'STATUS_CHANGED', 'This account was already updated. Please reload.');
@@ -53,6 +64,14 @@ export async function decideOnStaff(
           reviewedBy: actor.userId,
         },
       });
+      await queueAccountEmail(
+        tx,
+        staff.user,
+        to === 'ACTIVE' ? 'ACCOUNT_APPROVED' : 'ACCOUNT_REJECTED',
+        to === 'ACTIVE'
+          ? messages.accountApproved(staff.name, `${env.WEB_ORIGIN}/login`)
+          : messages.accountRejected(staff.name),
+      );
     }
     await recordAudit(tx, {
       actorId: actor.userId,
@@ -66,6 +85,7 @@ export async function decideOnStaff(
     });
     return staff.userId;
   });
+  outbox.wake();
   if (to === 'SUSPENDED') realtime.disconnectUser(userId);
 }
 

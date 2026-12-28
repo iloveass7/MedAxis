@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { emailSchema } from '../lib/validation.js';
 
 const envSchema = z
   .object({
@@ -12,6 +13,9 @@ const envSchema = z
     JWT_SECRET: z.string().min(32),
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
     DEMO_DATA: z.stringbool().default(false),
+    /** Create the first admin of an empty installation. See the README. */
+    INITIAL_ADMIN_EMAIL: z.union([z.literal(''), emailSchema]).default(''),
+    INITIAL_ADMIN_PASSWORD: z.union([z.literal(''), z.string().min(12)]).default(''),
     EMAIL_MODE: z.enum(['simulated', 'brevo']).default('simulated'),
     BREVO_API_KEY: z.string().default(''),
     EMAIL_FROM: z.string().default(''),

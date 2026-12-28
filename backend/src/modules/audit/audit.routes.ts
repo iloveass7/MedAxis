@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Role, type Prisma } from '../../generated/prisma/client.js';
 import type { AppContext } from '../../lib/context.js';
 import { idSchema, pageQuery } from '../../lib/validation.js';
+import { describeRecords } from './audit.references.js';
 import { requireRole } from '../../middleware/authenticate.js';
 
 const listQuery = pageQuery.extend({
@@ -52,12 +53,15 @@ export function auditRoutes({ db }: AppContext): Router {
       }),
     ]);
 
+    const describe = await describeRecords(db, rows);
+
     res.json({
       total,
       page,
       pageSize,
       items: rows.map(({ actor, branch, ...row }) => ({
         ...row,
+        record: describe(row),
         branch: branch?.name ?? null,
         actor: actor && {
           name: actor.staffProfile?.name ?? actor.patient?.name ?? actor.email,

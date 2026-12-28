@@ -161,7 +161,7 @@ describe('lab results', () => {
     });
     const itemId = order.items[0]!.id;
     const result = await db.labResult.create({
-      data: { itemId, version: 1, values: { hb: 13.5 }, enteredBy: enteredBy.id },
+      data: { itemId, version: 1, values: { hb: 13.5 }, fields: [], enteredBy: enteredBy.id },
     });
     return { result, enteredBy, approver };
   }

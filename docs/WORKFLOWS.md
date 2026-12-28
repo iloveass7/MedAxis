@@ -3,6 +3,14 @@
 ## Staff onboarding
 Register → PENDING → admin checks credentials → ACTIVE or REJECTED. Pending accounts cannot use any staff feature. Suspending an account revokes its refresh tokens and closes its live connections. Account status is also checked on every request, so an unexpired access token stops working at once.
 
+New staff are emailed the decision. Admins are invited by another admin and choose a password through an emailed link. The first admin of an empty installation comes from two settings, which do nothing once an admin exists.
+
+## Password and email links
+- A link works once and only until it expires: one hour for a forgotten password, three days for an invitation or a confirmation. A newer link replaces an older one.
+- Asking for a password link gives the same answer whether or not the account exists.
+- Choosing a new password signs the account out everywhere.
+- An unconfirmed email address shows a reminder but does not block the account.
+
 ## Finding a doctor
 Search by specialty, doctor, branch or date. If the doctor is not at the chosen branch, show other sessions in the next 7 days, ordered by date, then distance from that branch.
 
@@ -49,7 +57,17 @@ Side paths: sample rejected → recollect; approver returns result → PROCESSIN
 - Only allowed transitions are accepted, each written to the lab log.
 - Two people editing: the second save is rejected (version mismatch) and must reload.
 - Patients see results only when APPROVED. DELIVERED means the patient opened it online or reception recorded "handed over at desk" for a printed copy.
+- A doctor can read the approved reports of a patient in their care: from check-in until 30 days after a session. Each view is recorded, and does not count as delivery.
+- Admins manage the tests, prices and normal ranges. A test is switched off, never deleted. Each result keeps the ranges it was entered with.
 - A correction creates a new version with a reason, approved again.
+
+## Department logs
+Built from the audit log, so nothing is recorded twice.
+
+- Reception, laboratory and finance each see their own kinds of work, in their own branch.
+- A doctor sees their own sessions at every branch.
+- Records appear as people know them, such as `INV-9006` or "Serial #04". Patients appear by code, never by name, because the laboratory must not learn who they are.
+- Admins see everything, with the values before and after each change.
 
 ## Notifications
 | Trigger | When |

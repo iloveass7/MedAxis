@@ -14,12 +14,13 @@ import {
   Table,
 } from '../../components/ui';
 import { apiGet } from '../../lib/api';
+import { actionName } from '../../lib/actions';
 import { formatDateTime, sentenceCase } from '../../lib/format';
 import { roleNames, type AuditEntry, type Branch, type Page } from '../../lib/types';
 
 function AuditModal({ entry, onClose }: { entry: AuditEntry; onClose: () => void }) {
   return (
-    <Modal title={sentenceCase(entry.action)} onClose={onClose}>
+    <Modal title={actionName(entry.action)} onClose={onClose}>
       <dl className="grid grid-cols-[6rem_1fr] gap-x-4 gap-y-3">
         <dt className="font-semibold">Who</dt>
         <dd>{entry.actor ? `${entry.actor.name} (${roleNames[entry.actor.role]})` : 'System'}</dd>
@@ -28,8 +29,11 @@ function AuditModal({ entry, onClose }: { entry: AuditEntry; onClose: () => void
         <dt className="font-semibold">Why</dt>
         <dd>{entry.reason ?? 'No reason was asked for'}</dd>
         <dt className="font-semibold">Record</dt>
-        <dd className="font-mono text-xs break-all">
-          {entry.entity} {entry.entityId}
+        <dd>
+          {entry.record}
+          <span className="text-on-surface-variant block font-mono text-xs break-all">
+            {entry.entity} {entry.entityId}
+          </span>
         </dd>
         {(['before', 'after'] as const).map(
           (key) =>
@@ -118,7 +122,12 @@ export function AuditPage() {
                         <p className="font-semibold">{entry.actor?.name ?? 'System'}</p>
                         {entry.actor && <Badge>{roleNames[entry.actor.role]}</Badge>}
                       </td>
-                      <td>{sentenceCase(entry.action)}</td>
+                      <td>
+                        <p>{actionName(entry.action)}</p>
+                        {entry.record && (
+                          <p className="text-on-surface-variant text-xs">{entry.record}</p>
+                        )}
+                      </td>
                       <td className="text-on-surface-variant">{entry.reason ?? '-'}</td>
                       <td>{entry.branch ?? '-'}</td>
                       <td>

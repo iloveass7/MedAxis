@@ -45,7 +45,7 @@ export function EmailsPage() {
 
   return (
     <>
-      <PageHeader title="Sent emails" eyebrow="Every message the system has written to patients" />
+      <PageHeader title="Sent emails" eyebrow="Every message the system has written" />
       <Card>
         <div className="mb-4 max-w-60">
           <Select
@@ -77,7 +77,7 @@ export function EmailsPage() {
                         {formatDateTime(email.createdAt)}
                       </td>
                       <td>
-                        <p className="font-semibold">{email.patient.name}</p>
+                        <p className="font-semibold">{email.name}</p>
                         <p className="text-on-surface-variant text-xs">{email.recipient ?? '-'}</p>
                       </td>
                       <td>{email.subject}</td>

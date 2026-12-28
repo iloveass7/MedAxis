@@ -50,6 +50,7 @@ Every account uses the password `MedAxis-demo-2026`.
 3. As the receptionist, open **Queue** and call the next patient. The patient's page changes by itself.
 4. As the receptionist, open **Sessions** and cancel tomorrow's session. Look at **Patients to phone**, then sign in as the **admin** and read **Sent emails**.
 5. As the **pathologist**, approve the waiting result. The patient can then open the report.
+6. As the **lab technician**, open **Department log** to see each step, without the patient's name.
 
 Dr. Nusrat's session runs from 8 AM to 11 PM, Dhaka time, so the queue can be tried for most of the day.
 
@@ -67,17 +68,18 @@ The web app runs at http://localhost:5173, the API at http://localhost:4000, and
 
 ### Settings
 
-| Name                  | Needed        | Meaning                                                                             |
-| --------------------- | ------------- | ----------------------------------------------------------------------------------- |
-| `DATABASE_URL`        | Yes           | PostgreSQL address used by the API                                                  |
-| `JWT_SECRET`          | Yes           | At least 32 random characters. Signs access tokens                                  |
-| `TEST_DATABASE_URL`   | For tests     | Must end in `_test`. It is emptied at the start of every run                        |
-| `DIRECT_DATABASE_URL` | With a pooler | Address without a pooler, for migrations                                            |
-| `WEB_ORIGIN`          | In production | Address of the web app, for live connections and email links                        |
-| `DEMO_DATA`           | No            | `true` creates the demo people, sessions and history                                |
-| `TRUST_PROXY_HOPS`    | In production | Proxies in front of the API, used to find a visitor's address                       |
-| `EMAIL_MODE`          | No            | `simulated` (default) or `brevo`, which also needs `BREVO_API_KEY` and `EMAIL_FROM` |
-| `PORT`, `LOG_LEVEL`   | No            | Default to `4000` and `info`                                                        |
+| Name                                            | Needed                        | Meaning                                                                             |
+| ----------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                  | Yes                           | PostgreSQL address used by the API                                                  |
+| `JWT_SECRET`                                    | Yes                           | At least 32 random characters. Signs access tokens                                  |
+| `TEST_DATABASE_URL`                             | For tests                     | Must end in `_test`. It is emptied at the start of every run                        |
+| `DIRECT_DATABASE_URL`                           | With a pooler                 | Address without a pooler, for migrations                                            |
+| `WEB_ORIGIN`                                    | In production                 | Address of the web app, for live connections and email links                        |
+| `DEMO_DATA`                                     | No                            | `true` creates the demo people, sessions and history                                |
+| `TRUST_PROXY_HOPS`                              | In production                 | Proxies in front of the API, used to find a visitor's address                       |
+| `EMAIL_MODE`                                    | No                            | `simulated` (default) or `brevo`, which also needs `BREVO_API_KEY` and `EMAIL_FROM` |
+| `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD` | First start without demo data | Creates the first admin when there is none. Remove them afterwards                  |
+| `PORT`, `LOG_LEVEL`                             | No                            | Default to `4000` and `info`                                                        |
 
 The web app has one setting, `VITE_SOCKET_URL`: the API address for live connections in production.
 
@@ -120,6 +122,12 @@ docs                  Project documents
 
 Render deploys `main` only after the GitHub checks pass. The free API host sleeps when idle, so the first visit can take up to a minute. The web app shows a message while it waits.
 
+### A real site, without demo data
+
+Set `DEMO_DATA` to `false` on an empty database, and set `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD` (at least 12 characters). Sign in, remove both settings, then add branches, lab tests and staff. Other admins are invited by email from the **Staff** page, so real email must be set up first.
+
+On a demo site, the **Sent emails** page stands in for everyone's inbox, including password links. With real email, those links are hidden from admins.
+
 ### Backup and restore
 
 Neon can restore a project to an earlier moment from its **Restore** page, within the plan's history period. For a copy of your own:
@@ -134,7 +142,7 @@ pg_restore --clean --if-exists --no-owner --dbname="<direct database address>" m
 ## Known limitations
 
 - Emails are simulated. The admin's **Sent emails** page shows every message.
-- There is no password reset and no email verification.
+- Someone who has not confirmed their email address sees a reminder but is not blocked.
 - A walk-in patient who later creates an account gets a second record.
 - Payments are recorded at the counter. There is no payment gateway.
 - The API runs as one server. Several would need a Socket.IO adapter and shared rate limits.

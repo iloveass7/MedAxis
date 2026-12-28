@@ -14,6 +14,7 @@ export const roleNames: Record<Role, string> = {
 export interface User {
   userId: string;
   email: string;
+  emailConfirmed: boolean;
   role: Role;
   name: string;
   patientId: string | null;
@@ -54,6 +55,8 @@ export interface AuditEntry {
   action: string;
   entity: string;
   entityId: string;
+  /** The record in words, such as an invoice number. */
+  record: string | null;
   before: unknown;
   after: unknown;
   reason: string | null;
@@ -219,7 +222,7 @@ export interface SentEmail {
   sendAfter: string;
   sentAt: string | null;
   createdAt: string;
-  patient: { name: string };
+  name: string;
 }
 
 export interface PatientToPhone {
@@ -239,6 +242,40 @@ export interface LabTest {
   id: string;
   name: string;
   pricePaisa: number;
+}
+
+export interface CatalogueField {
+  key: string;
+  label: string;
+  unit: string;
+  min: number | null;
+  max: number | null;
+}
+
+export interface CatalogueTest extends LabTest {
+  isActive: boolean;
+  fields: CatalogueField[];
+}
+
+export interface PatientReport {
+  id: string;
+  test: string;
+  branch: string;
+  orderedAt: string;
+}
+
+export interface LogEntry {
+  id: string;
+  action: string;
+  reason: string | null;
+  record: string | null;
+  createdAt: string;
+  actor: { name: string; role: Role } | null;
+}
+
+export interface DepartmentLog extends Page<LogEntry> {
+  department: string;
+  actions: string[];
 }
 
 export interface LabPatient {

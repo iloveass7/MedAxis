@@ -5,6 +5,7 @@ import { isUniqueViolation, type Transaction } from '../../lib/prisma.js';
 import { recordAudit } from '../audit/audit.service.js';
 import { nextPatientCode } from '../patients/patients.service.js';
 import type { PatientSignUp, StaffSignUp } from './auth.schemas.js';
+import { queueConfirmation } from './account-links.service.js';
 import { hashPassword, verifyPassword } from './passwords.js';
 import { createRefreshToken, hashToken } from './tokens.js';
 
@@ -57,10 +58,10 @@ async function rejectDuplicate<T>(work: Promise<T>): Promise<T> {
   }
 }
 
-export async function signUpPatient({ db }: AppContext, input: PatientSignUp) {
+export async function signUpPatient(ctx: AppContext, input: PatientSignUp) {
   const passwordHash = await hashPassword(input.password);
-  return rejectDuplicate(
-    db.$transaction(async (tx) => {
+  const session = await rejectDuplicate(
+    ctx.db.$transaction(async (tx) => {
       const user = await tx.user.create({
         data: {
           email: input.email,
@@ -84,12 +85,16 @@ export async function signUpPatient({ db }: AppContext, input: PatientSignUp) {
         entity: 'USER',
         entityId: user.id,
       });
+      await queueConfirmation(ctx, tx, user);
       return { userId: user.id, refreshToken: await createRefreshToken(tx, user.id) };
     }),
   );
+  ctx.outbox.wake();
+  return session;
 }
 
-export async function signUpStaff({ db }: AppContext, input: StaffSignUp): Promise<void> {
+export async function signUpStaff(ctx: AppContext, input: StaffSignUp): Promise<void> {
+  const { db } = ctx;
   const certificate = 'certificate' in input ? input.certificate : null;
   const certificateFile = certificate && readCertificate(certificate.contentBase64);
   const branchId = 'branchId' in input ? input.branchId : null;
@@ -147,8 +152,10 @@ export async function signUpStaff({ db }: AppContext, input: StaffSignUp): Promi
         entityId: user.id,
         after: { role: input.role, status: 'PENDING' },
       });
+      await queueConfirmation(ctx, tx, user);
     }),
   );
+  ctx.outbox.wake();
 }
 
 export async function logIn({ db }: AppContext, email: string, password: string) {

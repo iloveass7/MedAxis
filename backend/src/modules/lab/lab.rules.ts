@@ -35,7 +35,7 @@ export function nextStage(stage: LabStage, action: LabAction): LabStage {
 /** Patients may read a report only at these stages. A report being corrected is hidden. */
 export const isReleased = (stage: LabStage) => stage === 'APPROVED' || stage === 'DELIVERED';
 
-const fieldSchema = z.object({
+export const fieldSchema = z.object({
   key: z.string(),
   label: z.string(),
   unit: z.string(),

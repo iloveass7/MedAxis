@@ -7,6 +7,7 @@ import { useUser } from '../../lib/auth';
 import { ageFrom, formatDateTime } from '../../lib/format';
 import { LIVE_BACKUP_MS } from '../../lib/live';
 import type { LabStage, LabWorkItem } from '../../lib/types';
+import { LogsLink } from '../logs/LogsLink';
 import { LabItemModal } from './LabItemModal';
 
 const stages = Object.keys(labStageNames) as LabStage[];
@@ -31,7 +32,9 @@ export function LabPage() {
 
   return (
     <>
-      <PageHeader title="Laboratory" eyebrow={user.branch?.name} />
+      <PageHeader title="Laboratory" eyebrow={user.branch?.name}>
+        <LogsLink />
+      </PageHeader>
       <QueryView query={work}>
         {({ counts, items }) => (
           <>

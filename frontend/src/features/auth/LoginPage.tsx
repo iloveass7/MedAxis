@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { homePath } from '../../components/AppShell';
 import { Brand } from '../../components/Brand';
 import { Button, ErrorNote, Input, Select } from '../../components/ui';
-import { ApiError, apiGet, apiPost } from '../../lib/api';
+import { apiGet, apiPost } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { roleNames, type Branch, type Role } from '../../lib/types';
+import { useFormRequest } from './useFormRequest';
 
 type AccountType = Exclude<Role, 'ADMIN'>;
 const accountTypes: AccountType[] = [
@@ -29,30 +30,6 @@ function toBase64(file: File): Promise<string> {
   });
 }
 
-/** Runs a form's request, keeping its busy state and error next to the form. */
-function useFormRequest(send: (form: FormData) => Promise<unknown>) {
-  const [error, setError] = useState<Error | null>(null);
-  const [busy, setBusy] = useState(false);
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    setBusy(true);
-    setError(null);
-    try {
-      await send(form);
-    } catch (cause) {
-      setError(cause as Error);
-    } finally {
-      setBusy(false);
-    }
-  }
-  const errorOf = (field: string) =>
-    error instanceof ApiError
-      ? error.details.find((detail) => detail.field === field)?.message
-      : undefined;
-  return { onSubmit, busy, error, errorOf };
-}
-
 function SignInForm() {
   const { logIn } = useAuth();
   const { onSubmit, busy, error } = useFormRequest((form) =>
@@ -72,6 +49,12 @@ function SignInForm() {
       <Button type="submit" busy={busy}>
         Sign in
       </Button>
+      <Link
+        to="/forgot-password"
+        className="text-primary text-center font-semibold hover:underline"
+      >
+        Forgot your password?
+      </Link>
     </form>
   );
 }

@@ -16,8 +16,8 @@ it('gives each role a home page and only its own menu', () => {
     'ADMIN',
   ];
   for (const role of roles) expect(homePath(role)).not.toBe('/welcome');
-  expect(pagesFor('DOCTOR')).toEqual(['/queue', '/sessions']);
-  expect(pagesFor('LAB_TECHNICIAN')).toEqual(['/lab']);
-  expect(pagesFor('FINANCE')).toEqual(['/invoices', '/collection']);
+  expect(pagesFor('DOCTOR')).toEqual(['/queue', '/sessions', '/logs']);
+  expect(pagesFor('LAB_TECHNICIAN')).toEqual(['/lab', '/logs']);
+  expect(pagesFor('FINANCE')).toEqual(['/invoices', '/collection', '/logs']);
   expect(pagesFor('PATIENT').some((path) => path.startsWith('/admin'))).toBe(false);
 });

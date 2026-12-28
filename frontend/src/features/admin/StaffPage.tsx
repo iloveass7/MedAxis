@@ -7,6 +7,8 @@ import {
   Card,
   CardTitle,
   Empty,
+  ErrorNote,
+  Input,
   Modal,
   PageHeader,
   QueryView,
@@ -14,6 +16,7 @@ import {
   type Tone,
 } from '../../components/ui';
 import { apiFile, apiGet, apiPost, apiPut } from '../../lib/api';
+import { useUser } from '../../lib/auth';
 import { sentenceCase } from '../../lib/format';
 import { roleNames, type StaffMember, type StaffStatus } from '../../lib/types';
 import { useAction } from '../../lib/useAction';
@@ -29,6 +32,7 @@ type Decision = 'APPROVE' | 'REJECT' | 'SUSPEND' | 'REACTIVATE';
 
 function describeStaff(person: StaffMember) {
   if (person.doctor) return `${person.doctor.bmdcNumber} · ${person.doctor.specialty}`;
+  if (person.role === 'ADMIN') return 'All branches';
   return [person.branch?.name, person.department].filter(Boolean).join(' · ');
 }
 
@@ -94,12 +98,43 @@ function AssignDoctorsModal({
   );
 }
 
+function InviteAdminModal({ onClose }: { onClose: () => void }) {
+  const invite = useAction((details: object) => apiPost('/staff/admins', details), {
+    success: 'We emailed a link to choose a password',
+    onSuccess: onClose,
+    quiet: true,
+  });
+  return (
+    <Modal title="Add an admin" onClose={onClose}>
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          invite.mutate(Object.fromEntries(new FormData(event.currentTarget)));
+        }}
+      >
+        {invite.error && <ErrorNote error={invite.error} />}
+        <p className="text-on-surface-variant">
+          An admin can see every branch, approve staff and issue refunds.
+        </p>
+        <Input label="Full name" name="name" minLength={2} required />
+        <Input label="Email" name="email" type="email" required />
+        <Button type="submit" busy={invite.isPending}>
+          Send invitation
+        </Button>
+      </form>
+    </Modal>
+  );
+}
+
 export function StaffPage() {
+  const user = useUser();
   const staff = useQuery({
     queryKey: ['staff'],
     queryFn: ({ signal }) => apiGet<StaffMember[]>('/staff', signal),
   });
   const [asking, setAsking] = useState<{ person: StaffMember; decision: Decision } | null>(null);
+  const [inviting, setInviting] = useState(false);
   const [assigning, setAssigning] = useState<StaffMember | null>(null);
 
   const decide = useAction(
@@ -119,7 +154,9 @@ export function StaffPage() {
 
   return (
     <>
-      <PageHeader title="Staff" eyebrow="Accounts and approvals" />
+      <PageHeader title="Staff" eyebrow="Accounts and approvals">
+        <Button onClick={() => setInviting(true)}>Add admin</Button>
+      </PageHeader>
       <QueryView query={staff}>
         {(people) => {
           const pending = people.filter((person) => person.status === 'PENDING');
@@ -214,7 +251,7 @@ export function StaffPage() {
                               {person.isDeptHead ? 'Remove as head' : 'Make head'}
                             </Button>
                           )}
-                          {person.status === 'ACTIVE' && (
+                          {person.status === 'ACTIVE' && person.email !== user.email && (
                             <Button
                               size="sm"
                               variant="quiet"
@@ -251,6 +288,7 @@ export function StaffPage() {
         }}
       </QueryView>
 
+      {inviting && <InviteAdminModal onClose={() => setInviting(false)} />}
       {asking && (
         <ReasonModal
           title={`${sentenceCase(asking.decision)} ${asking.person.name}?`}

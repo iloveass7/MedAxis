@@ -27,10 +27,31 @@ export function notificationRoutes(ctx: AppContext): Router {
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: (page - 1) * pageSize,
         take: pageSize,
-        include: { patient: { select: { name: true } } },
+        include: {
+          patient: { select: { name: true } },
+          user: {
+            select: {
+              email: true,
+              patient: { select: { name: true } },
+              staffProfile: { select: { name: true } },
+            },
+          },
+        },
       }),
     ]);
-    res.json({ total, page, pageSize, items });
+    // On a demo site this page stands in for everyone's inbox. With real email, an admin must
+    // not be able to use someone else's sign-in link.
+    const hideLinks = ctx.env.EMAIL_MODE !== 'simulated';
+    res.json({
+      total,
+      page,
+      pageSize,
+      items: items.map(({ patient, user, body, ...item }) => ({
+        ...item,
+        body: hideLinks ? body.replace(/#[\w-]{20,}/g, '#(hidden)') : body,
+        name: patient?.name ?? user?.staffProfile?.name ?? user?.patient?.name ?? user?.email ?? '',
+      })),
+    });
   });
 
   router.post('/:id/retry', requireRole('ADMIN'), async (req, res) => {
@@ -70,7 +91,7 @@ export function notificationRoutes(ctx: AppContext): Router {
         id,
         type,
         status,
-        patient,
+        patient: patient!,
         doctor: session?.doctor.staff.name ?? null,
         startsAt: session?.startsAt ?? null,
       })),

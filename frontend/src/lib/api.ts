@@ -88,8 +88,10 @@ async function authorizedFetch(
 
 async function request<T>(method: string, path: string, body?: unknown, options?: Options) {
   const response = await authorizedFetch(method, path, body, options);
-  if (response.status === 204) return undefined as T;
-  if (!response.headers.get('Content-Type')?.includes('json')) throw await toError(response);
+  const type = response.headers.get('Content-Type');
+  // Some successful changes have nothing to send back. A proxy's error page has a type.
+  if (response.status === 204 || !type) return undefined as T;
+  if (!type.includes('json')) throw await toError(response);
   return (await response.json()) as T;
 }
 

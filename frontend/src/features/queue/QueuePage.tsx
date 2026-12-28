@@ -26,8 +26,10 @@ import type {
   StaffSession,
 } from '../../lib/types';
 import { useAction } from '../../lib/useAction';
+import { LogsLink } from '../logs/LogsLink';
 import { SessionActions } from '../sessions/SessionActions';
 import { AddPatientModal } from './AddPatientModal';
+import { PatientReportsModal } from './PatientReportsModal';
 
 type RowAction = 'check-in' | 'rejoin' | 'no-show';
 
@@ -42,6 +44,9 @@ const rowActions: Partial<Record<AppointmentStatus, [RowAction, string][]>> = {
     ['no-show', 'Has left'],
   ],
 };
+
+/** From check-in on, a doctor may read the patient's reports. */
+const seenByDoctor: AppointmentStatus[] = ['CHECKED_IN', 'IN_CONSULTATION', 'COMPLETED'];
 
 function MedicalNotes({ notes }: { notes: NonNullable<QueueAppointment['patient']['notes']> }) {
   const lines = [
@@ -131,6 +136,8 @@ function CurrentPatient({ queue }: { queue: SessionQueue }) {
 }
 
 function QueueTable({ queue }: { queue: SessionQueue }) {
+  const user = useUser();
+  const [reportsOf, setReportsOf] = useState<QueueAppointment['patient'] | null>(null);
   const move = useAction(({ id, action }: { id: string; action: RowAction }) =>
     apiPost(`/appointments/${id}/${action}`),
   );
@@ -147,38 +154,46 @@ function QueueTable({ queue }: { queue: SessionQueue }) {
   const rows = queue.appointments.toSorted((a, b) => rank[a.status] - rank[b.status]);
   if (rows.length === 0) return <Empty title="No bookings yet" />;
   return (
-    <Table head={['Serial', 'Patient', 'Phone', 'Status', 'Actions']}>
-      {rows.map(({ id, serialNo, status, patient }) => (
-        <tr key={id}>
-          <td className="font-mono font-semibold">{formatSerial(serialNo)}</td>
-          <td>
-            <p className="font-semibold">{patient.name}</p>
-            <p className="text-on-surface-variant text-xs">
-              {patient.patientCode} · {ageFrom(patient.dateOfBirth)} years
-            </p>
-          </td>
-          <td className="font-mono text-xs">{patient.phone}</td>
-          <td>
-            <AppointmentBadge status={status} />
-          </td>
-          <td>
-            <div className="flex flex-wrap gap-1.5">
-              {rowActions[status]?.map(([action, label], index) => (
-                <Button
-                  key={action}
-                  size="sm"
-                  variant={index === 0 && status !== 'CHECKED_IN' ? 'secondary' : 'quiet'}
-                  disabled={move.isPending}
-                  onClick={() => move.mutate({ id, action })}
-                >
-                  {label}
-                </Button>
-              ))}
-            </div>
-          </td>
-        </tr>
-      ))}
-    </Table>
+    <>
+      <Table head={['Serial', 'Patient', 'Phone', 'Status', 'Actions']}>
+        {rows.map(({ id, serialNo, status, patient }) => (
+          <tr key={id}>
+            <td className="font-mono font-semibold">{formatSerial(serialNo)}</td>
+            <td>
+              <p className="font-semibold">{patient.name}</p>
+              <p className="text-on-surface-variant text-xs">
+                {patient.patientCode} · {ageFrom(patient.dateOfBirth)} years
+              </p>
+            </td>
+            <td className="font-mono text-xs">{patient.phone}</td>
+            <td>
+              <AppointmentBadge status={status} />
+            </td>
+            <td>
+              <div className="flex flex-wrap gap-1.5">
+                {user.role === 'DOCTOR' && seenByDoctor.includes(status) && (
+                  <Button size="sm" variant="secondary" onClick={() => setReportsOf(patient)}>
+                    Reports
+                  </Button>
+                )}
+                {rowActions[status]?.map(([action, label], index) => (
+                  <Button
+                    key={action}
+                    size="sm"
+                    variant={index === 0 && status !== 'CHECKED_IN' ? 'secondary' : 'quiet'}
+                    disabled={move.isPending}
+                    onClick={() => move.mutate({ id, action })}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            </td>
+          </tr>
+        ))}
+      </Table>
+      {reportsOf && <PatientReportsModal patient={reportsOf} onClose={() => setReportsOf(null)} />}
+    </>
   );
 }
 
@@ -263,7 +278,9 @@ export function QueuePage() {
       <PageHeader
         title={user.role === 'DOCTOR' ? "Today's queue" : 'Queue desk'}
         eyebrow={user.branch?.name}
-      />
+      >
+        <LogsLink />
+      </PageHeader>
       <QueryView query={sessions}>
         {(all) => {
           const today = all.filter(({ startsAt }) => dhakaDay(startsAt) === dhakaDay());
