@@ -1,0 +1,185 @@
+import type { Role, UserStatus } from '../generated/prisma/client.js';
+import type { AppContext } from '../lib/context.js';
+import type { Transaction } from '../lib/prisma.js';
+import { hashPassword } from '../modules/auth/auth.service.js';
+import { nextPatientCode } from '../modules/patients/patients.service.js';
+
+/** Published in the README on purpose. Every person here is fictional. */
+export const DEMO_PASSWORD = 'MedAxis-demo-2026';
+
+const branches = [
+  {
+    name: 'Dhanmondi Main',
+    address: 'Road 7/A, Dhanmondi, Dhaka',
+    latitude: 23.7461,
+    longitude: 90.3742,
+  },
+  {
+    name: 'Gulshan Diagnostic',
+    address: 'Gulshan Avenue, Dhaka',
+    latitude: 23.7925,
+    longitude: 90.4078,
+  },
+  { name: 'Uttara Hub', address: 'Sector 7, Uttara, Dhaka', latitude: 23.8759, longitude: 90.3795 },
+];
+
+const doctors = [
+  ['nusrat', 'Dr. Nusrat Jahan', 'Cardiology', 'BMDC-41209', 1200],
+  ['tanvir', 'Dr. Tanvir Ahmed', 'Internal Medicine', 'BMDC-38914', 1000],
+  ['samira', 'Dr. Samira Karim', 'Pediatrics', 'BMDC-50211', 900],
+  ['mahmudul', 'Dr. Mahmudul Hasan', 'Orthopedics', 'BMDC-44718', 1100],
+  ['farzana', 'Dr. Farzana Yasmin', 'Dermatology', 'BMDC-47302', 950],
+  ['ashraful', 'Dr. Ashraful Islam', 'Neurology', 'BMDC-39655', 1300],
+] as const;
+
+const staff: [
+  email: string,
+  name: string,
+  role: Role,
+  branch: number,
+  department: string,
+  head: boolean,
+  status: UserStatus,
+][] = [
+  ['reception', 'Tanjila Akter', 'RECEPTIONIST', 0, 'Reception', true, 'ACTIVE'],
+  ['reception.gulshan', 'Kamrul Hasan', 'RECEPTIONIST', 1, 'Reception', true, 'ACTIVE'],
+  ['lab', 'Sajib Hossain', 'LAB_TECHNICIAN', 0, 'Laboratory', false, 'ACTIVE'],
+  ['pathologist', 'Dr. Tasnim Ara', 'PATHOLOGIST', 0, 'Laboratory', true, 'ACTIVE'],
+  ['finance', 'Nafisa Chowdhury', 'FINANCE', 0, 'Finance', true, 'ACTIVE'],
+  ['mehedi', 'Mehedi Hasan', 'LAB_TECHNICIAN', 2, 'Laboratory', false, 'PENDING'],
+];
+
+/** Patients with an email name can sign in. The others are walk-ins. */
+const patients: [login: string | null, name: string, phone: string, born: string][] = [
+  ['patient', 'Farhana Rahman', '01711884422', '1992-08-14'],
+  ['patient2', 'Rafiqul Islam', '01819223344', '1985-03-02'],
+  ['patient3', 'Nadia Chowdhury', '01912667788', '1998-11-23'],
+  [null, 'Salma Begum', '01715882910', '1960-05-19'],
+  [null, 'Tariqul Alam', '01611450987', '1974-01-30'],
+  [null, 'Ayaan Rahman', '01711884422', '2019-06-08'],
+];
+
+const demoEmail = (name: string) => `${name}@medaxis.example`;
+
+async function seedPeople(tx: Transaction, passwordHash: string): Promise<void> {
+  const branchIds: string[] = [];
+  for (const data of branches) branchIds.push((await tx.branch.create({ data })).id);
+
+  const departmentIds = new Map<string, string>();
+  for (const name of ['Reception', 'Laboratory', 'Finance']) {
+    const department = await tx.department.upsert({
+      where: { name },
+      create: { name },
+      update: {},
+    });
+    departmentIds.set(name, department.id);
+  }
+
+  await tx.user.create({
+    data: {
+      email: demoEmail('admin'),
+      passwordHash,
+      role: 'ADMIN',
+      status: 'ACTIVE',
+      staffProfile: { create: { name: 'Tariq Mahmud' } },
+    },
+  });
+
+  const doctorUser = (login: string, name: string, status: UserStatus) => ({
+    email: demoEmail(login),
+    passwordHash,
+    role: 'DOCTOR' as const,
+    status,
+    name,
+  });
+  const doctorIds: string[] = [];
+  for (const [login, fullName, specialty, bmdcNumber, feeTaka] of doctors) {
+    const { name, ...user } = doctorUser(login, fullName, 'ACTIVE');
+    const created = await tx.user.create({
+      data: {
+        ...user,
+        staffProfile: {
+          create: {
+            name,
+            doctor: {
+              create: {
+                specialty,
+                bmdcNumber,
+                feePaisa: feeTaka * 100,
+                about: `Consultant in ${specialty.toLowerCase()} at MedAxis.`,
+              },
+            },
+          },
+        },
+      },
+      include: { staffProfile: { include: { doctor: true } } },
+    });
+    doctorIds.push(created.staffProfile!.doctor!.id);
+  }
+  const { name: pendingName, ...pendingUser } = doctorUser('imran', 'Dr. Imran Hossain', 'PENDING');
+  await tx.user.create({
+    data: {
+      ...pendingUser,
+      staffProfile: {
+        create: {
+          name: pendingName,
+          doctor: { create: { specialty: 'Neurology', bmdcNumber: 'BMDC-55102', feePaisa: 0 } },
+        },
+      },
+    },
+  });
+
+  for (const [login, name, role, branch, department, isDeptHead, status] of staff) {
+    await tx.user.create({
+      data: {
+        email: demoEmail(login),
+        passwordHash,
+        role,
+        status,
+        staffProfile: {
+          create: {
+            name,
+            isDeptHead,
+            branchId: branchIds[branch],
+            departmentId: departmentIds.get(department),
+            assists:
+              role === 'RECEPTIONIST'
+                ? { create: doctorIds.map((doctorId) => ({ doctorId })) }
+                : undefined,
+          },
+        },
+      },
+    });
+  }
+
+  for (const [login, name, phone, born] of patients) {
+    const email = login && demoEmail(login);
+    await tx.patient.create({
+      data: {
+        patientCode: await nextPatientCode(tx),
+        name,
+        phone,
+        dateOfBirth: new Date(born),
+        email,
+        user: email
+          ? { create: { email, passwordHash, role: 'PATIENT', status: 'ACTIVE' } }
+          : undefined,
+      },
+    });
+  }
+}
+
+/** Safe to run on every start: people are created only once. */
+export async function seedDemo({ db, logger }: AppContext): Promise<void> {
+  const passwordHash = await hashPassword(DEMO_PASSWORD);
+  await db.$transaction(
+    async (tx) => {
+      // Two servers may start together during a deploy.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(20261228)`;
+      if (await tx.user.findUnique({ where: { email: demoEmail('admin') } })) return;
+      await seedPeople(tx, passwordHash);
+      logger.info('Demo people created');
+    },
+    { timeout: 60_000 },
+  );
+}

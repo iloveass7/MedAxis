@@ -1,13 +1,18 @@
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 import { createLogger } from './lib/logger.js';
+import type { AppContext } from './lib/context.js';
 import { createDatabase } from './lib/prisma.js';
+import { seedDemo } from './seed/demo.js';
 
 const env = loadEnv();
 const logger = createLogger(env.LOG_LEVEL);
 const db = createDatabase(env.DATABASE_URL);
+const ctx: AppContext = { db, logger, env, rateLimits: true };
 
-const server = createApp({ db, logger }).listen(env.PORT, (error) => {
+if (env.DEMO_DATA) await seedDemo(ctx);
+
+const server = createApp(ctx).listen(env.PORT, (error) => {
   if (error) {
     logger.fatal({ err: error }, 'API could not start');
     process.exit(1);
