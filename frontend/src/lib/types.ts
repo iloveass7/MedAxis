@@ -108,6 +108,7 @@ export interface DoctorResult {
   bmdcNumber: string;
   about: string | null;
   feePaisa: number;
+  rating: { average: number; count: number } | null;
   sessions: OpenSession[];
 }
 
@@ -133,6 +134,8 @@ export interface MyAppointment {
   id: string;
   serialNo: number;
   status: AppointmentStatus;
+  /** The patient's own rating of this visit. */
+  rating: number | null;
   session: {
     id: string;
     startsAt: string;
@@ -356,5 +359,39 @@ export interface FinanceReport {
     collectedPaisa: number;
     refundedPaisa: number;
     payments: number;
+  }[];
+}
+
+export interface Review {
+  id: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+}
+
+export interface Dashboard {
+  now: { waiting: number; expected: number; seen: number; sessions: number };
+  patients: { seen: number; returning: number; registered: number };
+  lab: { ordered: number; approved: number; pending: number; medianHours: number | null };
+  days: { day: string; completed: number; noShows: number; collectedPaisa: number }[];
+  branches: {
+    id: string;
+    name: string;
+    completed: number;
+    noShows: number;
+    averageWaitMinutes: number | null;
+    collectedPaisa: number;
+    reports: number;
+  }[];
+  doctors: {
+    id: string;
+    name: string;
+    specialty: string;
+    completed: number;
+    sessions: number;
+    cancelled: number;
+    delays: number;
+    rating: number | null;
+    reviews: number;
   }[];
 }

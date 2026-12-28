@@ -1,17 +1,28 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { AppointmentBadge } from '../../components/status';
-import { buttonClass, Card, CardTitle, Empty, PageHeader, QueryView } from '../../components/ui';
+import {
+  Button,
+  buttonClass,
+  Card,
+  CardTitle,
+  Empty,
+  PageHeader,
+  QueryView,
+} from '../../components/ui';
 import { apiGet } from '../../lib/api';
 import { formatDate, formatSerial, formatTime } from '../../lib/format';
 import { useLiveSessions } from '../../lib/live';
 import type { AppointmentStatus, MyAppointment } from '../../lib/types';
+import { ReviewModal } from './ReviewModal';
 
 const activeStatuses: AppointmentStatus[] = ['BOOKED', 'CHECKED_IN', 'IN_CONSULTATION', 'SKIPPED'];
 const isActive = (appointment: MyAppointment) => activeStatuses.includes(appointment.status);
 
 function AppointmentRow({ appointment }: { appointment: MyAppointment }) {
   const { session } = appointment;
+  const [reviewing, setReviewing] = useState(false);
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 py-3.5">
       <div className="flex items-center gap-4">
@@ -32,7 +43,18 @@ function AppointmentRow({ appointment }: { appointment: MyAppointment }) {
             Follow the queue
           </Link>
         )}
+        {appointment.status === 'COMPLETED' &&
+          (appointment.rating ? (
+            <span className="text-on-surface-variant text-xs">
+              You rated {appointment.rating} of 5
+            </span>
+          ) : (
+            <Button size="sm" variant="secondary" onClick={() => setReviewing(true)}>
+              Leave a review
+            </Button>
+          ))}
       </div>
+      {reviewing && <ReviewModal appointment={appointment} onClose={() => setReviewing(false)} />}
     </li>
   );
 }
