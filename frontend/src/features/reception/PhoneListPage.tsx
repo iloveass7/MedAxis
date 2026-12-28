@@ -15,6 +15,12 @@ import { LIVE_BACKUP_MS } from '../../lib/live';
 import type { PatientToPhone } from '../../lib/types';
 import { useAction } from '../../lib/useAction';
 
+const news: Record<PatientToPhone['type'], string> = {
+  SESSION_CANCELLED: 'cancelled',
+  SESSION_DELAYED: 'running late',
+  REPORT_READY: 'A lab report is ready to collect',
+};
+
 export function PhoneListPage() {
   const list = useQuery({
     queryKey: ['to-phone'],
@@ -35,7 +41,7 @@ export function PhoneListPage() {
           {(patients) =>
             patients.length === 0 ? (
               <Empty title="Nobody to phone">
-                Patients appear here when a session is cancelled or delayed and we cannot email
+                Patients appear here when a session changes or a report is ready and we cannot email
                 them.
               </Empty>
             ) : (
@@ -50,9 +56,13 @@ export function PhoneListPage() {
                         </span>
                       </p>
                       <p className="text-on-surface-variant mt-0.5">
-                        {doctor}, {formatDate(startsAt)} {formatTime(startsAt)}:{' '}
-                        <strong className="text-error">
-                          {type === 'SESSION_CANCELLED' ? 'cancelled' : 'running late'}
+                        {startsAt && (
+                          <>
+                            {doctor}, {formatDate(startsAt)} {formatTime(startsAt)}:{' '}
+                          </>
+                        )}
+                        <strong className={type === 'REPORT_READY' ? 'text-success' : 'text-error'}>
+                          {news[type]}
                         </strong>
                       </p>
                       <div className="mt-1.5">

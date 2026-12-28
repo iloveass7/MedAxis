@@ -2,6 +2,8 @@ import {
   Building2,
   CalendarCheck,
   CalendarDays,
+  FileText,
+  FlaskConical,
   ListOrdered,
   LogOut,
   Mail,
@@ -36,8 +38,11 @@ export const navItems: NavItem[] = [
     roles: ['PATIENT'],
   },
   { to: '/appointments', label: 'My appointments', icon: CalendarCheck, roles: ['PATIENT'] },
+  { to: '/reports', label: 'My reports', icon: FileText, roles: ['PATIENT'] },
+  { to: '/lab', label: 'Laboratory', icon: FlaskConical, roles: ['LAB_TECHNICIAN', 'PATHOLOGIST'] },
   { to: '/queue', label: 'Queue', icon: ListOrdered, roles: ['DOCTOR', 'RECEPTIONIST'] },
   { to: '/sessions', label: 'Sessions', icon: CalendarDays, roles: ['DOCTOR', 'RECEPTIONIST'] },
+  { to: '/lab-orders', label: 'Lab orders', icon: FlaskConical, roles: ['RECEPTIONIST'] },
   { to: '/phone-list', label: 'Patients to phone', icon: Phone, roles: ['RECEPTIONIST'] },
   { to: '/profile', label: 'My profile', icon: UserRound, roles: ['PATIENT'] },
   { to: '/admin/staff', label: 'Staff', icon: UsersRound, roles: ['ADMIN'] },
@@ -73,7 +78,7 @@ export function AppShell() {
         Skip to content
       </a>
 
-      <div className="bg-surface/85 sticky top-0 z-30 flex items-center justify-between px-4 py-3 backdrop-blur-xl lg:hidden">
+      <div className="bg-surface/85 sticky print:hidden top-0 z-30 flex items-center justify-between px-4 py-3 backdrop-blur-xl lg:hidden">
         <Brand detail={user.branch?.name} />
         <button
           type="button"
@@ -89,7 +94,7 @@ export function AppShell() {
 
       <aside
         id="navigation"
-        className={`border-surface-lowest/90 bg-surface/95 z-20 flex-col justify-between border p-5 shadow-lg backdrop-blur-xl lg:sticky lg:top-4 lg:m-4 lg:mr-0 lg:flex lg:h-[calc(100dvh-2rem)] lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:rounded-2xl lg:bg-surface/80 ${
+        className={`print:hidden border-surface-lowest/90 bg-surface/95 z-20 flex-col justify-between border p-5 shadow-lg backdrop-blur-xl lg:sticky lg:top-4 lg:m-4 lg:mr-0 lg:flex lg:h-[calc(100dvh-2rem)] lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:rounded-2xl lg:bg-surface/80 ${
           open ? 'fixed inset-x-0 top-16 bottom-0 flex overflow-y-auto' : 'hidden'
         }`}
       >
