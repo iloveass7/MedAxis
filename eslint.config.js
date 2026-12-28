@@ -8,12 +8,12 @@ export default tseslint.config(
   js.configs.recommended,
   tseslint.configs.recommended,
   {
-    files: ['apps/api/**/*.ts'],
+    files: ['backend/**/*.ts'],
     languageOptions: { globals: globals.node },
     rules: { 'no-console': 'error' },
   },
   {
-    files: ['apps/web/src/**/*.{ts,tsx}'],
+    files: ['frontend/src/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },
     languageOptions: { globals: globals.browser },
     rules: reactHooks.configs.recommended.rules,
