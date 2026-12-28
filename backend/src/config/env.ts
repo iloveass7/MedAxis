@@ -6,6 +6,9 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   WEB_ORIGIN: z.url({ protocol: /^https?$/ }).default('http://localhost:5173'),
+  JWT_SECRET: z.string().min(32),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
+  DEMO_DATA: z.stringbool().default(false),
 });
 
 export type Env = z.infer<typeof envSchema>;

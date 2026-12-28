@@ -8,7 +8,7 @@ The whole scope is being built. Each stage includes its API, screens, tests and 
 | Done | Stage | Cutoff |
 |---|---|---|
 | [ ] | 0. Repository, CI, database migrations, **first deploy of an empty app** | Mon 9:30 PM |
-| [ ] | 1. Auth, roles, approval, branches, audit log, first seed data | Mon 10:30 PM |
+| [x] | 1. Auth, roles, approval, branches, audit log, first seed data | Mon 10:30 PM |
 | [ ] | 2. Schedules, booking, queue, concurrency tests | Mon 11:45 PM |
 | [ ] | 3. Cancellation, notifications, sent-emails page | Tue 12:30 AM |
 | [ ] | 4. Lab workflow | Tue 8:00 AM |

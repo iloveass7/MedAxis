@@ -7,12 +7,10 @@ import { createApp } from '../src/app.js';
 import { requestLogger } from '../src/lib/logger.js';
 import { createDatabase } from '../src/lib/prisma.js';
 import { errorHandler } from '../src/middleware/error-handler.js';
-import { createTestDatabase } from './test-database.js';
+import { ctx, db, logger } from './support.js';
 
-const logger = pino({ level: 'silent' });
-const db = createTestDatabase();
 const unreachableDb = createDatabase('postgresql://nobody@127.0.0.1:1/none_test');
-const app = createApp({ db, logger });
+const app = createApp(ctx);
 
 afterAll(() => Promise.all([db.$disconnect(), unreachableDb.$disconnect()]));
 
@@ -24,7 +22,7 @@ describe('health', () => {
   });
 
   it('stays alive but not ready when the database is down', async () => {
-    const broken = createApp({ db: unreachableDb, logger });
+    const broken = createApp({ ...ctx, db: unreachableDb });
     expect((await request(broken).get('/api/health')).status).toBe(200);
 
     const ready = await request(broken).get('/api/health/ready');
@@ -74,7 +72,7 @@ describe('errors', () => {
 describe('request log', () => {
   it('leaves out query strings and headers', async () => {
     const lines: string[] = [];
-    const logged = createApp({ db, logger: pino({}, { write: (line) => lines.push(line) }) });
+    const logged = createApp({ ...ctx, logger: pino({}, { write: (line) => lines.push(line) }) });
     await request(logged)
       .get('/api/health?phone=01700000000')
       .set('Authorization', 'Bearer hidden-token');
