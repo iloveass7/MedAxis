@@ -63,6 +63,6 @@ The API tests empty their database at the start of every run. They refuse to use
 
 - **Database:** Neon, which is hosted PostgreSQL. Use the pooled address for `DATABASE_URL` and the direct one for `DIRECT_DATABASE_URL`.
 - **API:** Render, from `render.yaml`. Migrations run before the server starts.
-- **Web:** Vercel, with `frontend` as the root directory.
+- **Web:** Vercel, with `frontend` as the root directory. Set `VITE_SOCKET_URL` to the API address, because Vercel does not pass live connections on.
 
 Both hosts deploy `main`. The free API host sleeps when idle, so the first visit can take up to a minute. The web app shows a message while it waits.

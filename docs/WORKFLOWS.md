@@ -67,8 +67,9 @@ Emails carry no medical details, only a login link. Failures retry with increasi
 
 ## Finance
 - Invoice lines come from appointments and lab tests.
-- Partial payments leave a due balance.
-- Discounts above a set limit can only be applied by a department head or an admin.
+- Partial payments leave a due balance. Balances are always calculated, never stored.
+- When a visit is cancelled or the patient does not come, an unpaid invoice is closed. If a cancelled visit was paid, the amount shows as a refund to make.
+- Discounts above 10% of the bill can only be applied by a department head or an admin.
 - Only finance staff or an admin can issue refunds.
 - Payments and refunds lock the invoice row first, then check the balance. A refund cannot exceed the amount paid, even when two are sent at once, and a payment cannot exceed the amount due.
 - A repeated request with the same idempotency key returns the first result.

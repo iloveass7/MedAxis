@@ -12,7 +12,7 @@ The whole scope is being built. Each stage includes its API, screens, tests and 
 | [x] | 2. Schedules, booking, queue, concurrency tests | Mon 11:45 PM |
 | [x] | 3. Cancellation, notifications, sent-emails page | Tue 12:30 AM |
 | [x] | 4. Lab workflow | Tue 8:00 AM |
-| [ ] | 5. Finance | Tue 9:00 AM |
+| [x] | 5. Finance | Tue 9:00 AM |
 | [ ] | 6. Dashboards, reviews | Tue 10:00 AM |
 | [ ] | 7. Docs, Google Doc, final check | Tue 1:00 PM |
 
