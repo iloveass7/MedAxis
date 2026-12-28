@@ -1,6 +1,8 @@
 import cookieParser from 'cookie-parser';
-import express, { type Express } from 'express';
+import express, { type Express, type Router } from 'express';
 import helmet from 'helmet';
+import swaggerUi from 'swagger-ui-express';
+import { createOpenApiDocument } from './docs/openapi.js';
 import type { AppContext } from './lib/context.js';
 import { requestLogger } from './lib/logger.js';
 import { authenticate } from './middleware/authenticate.js';
@@ -22,6 +24,27 @@ import { staffRoutes } from './modules/staff/staff.routes.js';
 
 const smallJson = express.json({ limit: '100kb' });
 
+/** Every router with its path. A test compares this list with the API documentation. */
+export function apiRouters(ctx: AppContext): [path: string, router: Router][] {
+  return [
+    ['/auth', authRoutes(ctx)],
+    ['/patients', patientRoutes(ctx)],
+    ['/branches', branchRoutes(ctx)],
+    ['/staff', staffRoutes(ctx)],
+    ['/doctors', doctorRoutes(ctx)],
+    ['/doctors', doctorReviewRoutes(ctx)],
+    ['/sessions', sessionRoutes(ctx)],
+    ['/sessions', sessionQueueRoutes(ctx)],
+    ['/appointments', appointmentRoutes(ctx)],
+    ['/appointments', appointmentReviewRoutes(ctx)],
+    ['/dashboard', dashboardRoutes(ctx)],
+    ['/billing', billingRoutes(ctx)],
+    ['/lab', labRoutes(ctx)],
+    ['/notifications', notificationRoutes(ctx)],
+    ['/audit-logs', auditRoutes(ctx)],
+  ];
+}
+
 export function createApp(ctx: AppContext): Express {
   const app = express();
   app.set('trust proxy', ctx.env.TRUST_PROXY_HOPS);
@@ -30,6 +53,16 @@ export function createApp(ctx: AppContext): Express {
   app.use(helmet());
   app.use('/api/health', healthRoutes(ctx.db));
 
+  const document = createOpenApiDocument();
+  app.get('/api/openapi.json', (_req, res) => {
+    res.json(document);
+  });
+  app.use(
+    '/api/docs',
+    swaggerUi.serve,
+    swaggerUi.setup(document, { customSiteTitle: 'MedAxis API' }),
+  );
+
   // Staff sign-up carries a certificate, so that route reads its own larger body.
   app.use((req, res, next) =>
     req.path === '/api/auth/signup/staff' ? next() : smallJson(req, res, next),
@@ -37,18 +70,7 @@ export function createApp(ctx: AppContext): Express {
   app.use(cookieParser());
   app.use(authenticate(ctx));
 
-  app.use('/api/auth', authRoutes(ctx));
-  app.use('/api/patients', patientRoutes(ctx));
-  app.use('/api/branches', branchRoutes(ctx));
-  app.use('/api/staff', staffRoutes(ctx));
-  app.use('/api/doctors', doctorRoutes(ctx), doctorReviewRoutes(ctx));
-  app.use('/api/sessions', sessionRoutes(ctx), sessionQueueRoutes(ctx));
-  app.use('/api/appointments', appointmentRoutes(ctx), appointmentReviewRoutes(ctx));
-  app.use('/api/dashboard', dashboardRoutes(ctx));
-  app.use('/api/billing', billingRoutes(ctx));
-  app.use('/api/lab', labRoutes(ctx));
-  app.use('/api/notifications', notificationRoutes(ctx));
-  app.use('/api/audit-logs', auditRoutes(ctx));
+  for (const [path, router] of apiRouters(ctx)) app.use(`/api${path}`, router);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

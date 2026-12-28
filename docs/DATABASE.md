@@ -79,11 +79,14 @@ erDiagram
     uuid staff_id FK
     string bmdc_number UK
     string specialty
+    string about
     int fee_paisa
   }
   CREDENTIAL {
     uuid id PK
     uuid staff_id FK
+    string file_name
+    string mime_type
     bytes file
     string status
     uuid reviewed_by FK
@@ -124,8 +127,10 @@ erDiagram
   }
   LAB_TEST {
     uuid id PK
-    string name
+    string name UK
     int price_paisa
+    jsonb fields "units and normal ranges"
+    boolean is_active
   }
   LAB_ORDER {
     uuid id PK
