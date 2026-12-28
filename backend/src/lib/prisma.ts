@@ -15,3 +15,15 @@ export function createDatabase(connectionString: string): Database {
 export function isUniqueViolation(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 }
+
+/**
+ * Prisma sends times without a zone and expects the database to read them as UTC. A migration
+ * sets this. Starting with another zone would save every time wrongly, so it is refused.
+ */
+export async function assertUtc(db: Database): Promise<void> {
+  const [row] = await db.$queryRaw<{ offset: number }[]>`
+    SELECT extract(timezone FROM now())::int AS offset`;
+  if (row!.offset !== 0) {
+    throw new Error('The database must use the UTC time zone. Run the migrations and reconnect.');
+  }
+}

@@ -255,6 +255,6 @@ These depend on several rows, so the service locks the parent row (`SELECT ... F
 | Refunds never exceed the amount paid; payments never exceed the amount due | `INVOICE` |
 
 ## Conventions
-- Times stored as `timestamptz` (UTC), shown in Asia/Dhaka.
+- Times stored as `timestamptz` (UTC), shown in Asia/Dhaka. A migration sets the database to UTC, because Prisma sends times without a zone. The API refuses to start if the database uses another one.
 - Money stored as integer paisa. The `invoice_balances` view calculates every balance from items, discount and payments, so no stored total can go stale.
 - Phone is not unique. At the desk, reception searches by phone, name and date of birth before creating a record. Accounts are never linked to an existing record automatically.
