@@ -3,23 +3,92 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    readonly details: { field: string; message: string }[] = [],
   ) {
     super(message);
     this.name = 'ApiError';
   }
 }
 
-export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`/api${path}`, { signal });
-  // A sleeping host or proxy may answer with an HTML page instead of JSON.
-  const body = await response.json().catch(() => null);
+// Kept in memory only, so a script injected later cannot read it from storage.
+let accessToken: string | null = null;
+let refreshing: Promise<boolean> | null = null;
+let onSessionEnd: () => void = () => {};
 
-  if (!response.ok || body === null) {
-    throw new ApiError(
-      response.status,
-      body?.error?.code ?? 'UNREACHABLE',
-      body?.error?.message ?? 'The server could not be reached.',
-    );
-  }
-  return body as T;
+export const getAccessToken = () => accessToken;
+export const setAccessToken = (token: string | null) => {
+  accessToken = token;
+};
+export const setSessionEndHandler = (handler: () => void) => {
+  onSessionEnd = handler;
+};
+
+async function toError(response: Response): Promise<ApiError> {
+  // A sleeping host or proxy may answer with an HTML page instead of JSON.
+  const error = (await response.json().catch(() => null))?.error;
+  return new ApiError(
+    response.status,
+    error?.code ?? 'UNREACHABLE',
+    error?.message ?? 'The server could not be reached. Please try again.',
+    Array.isArray(error?.details) ? error.details : [],
+  );
 }
+
+function send(method: string, path: string, body?: unknown, signal?: AbortSignal) {
+  const headers = new Headers();
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
+  if (body !== undefined) headers.set('Content-Type', 'application/json');
+  return fetch(`/api${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal,
+  });
+}
+
+/** Requests that fail together share one refresh. */
+function refreshOnce(): Promise<boolean> {
+  refreshing ??= send('POST', '/auth/refresh')
+    .then(async (response) => {
+      if (!response.ok) return false;
+      accessToken = (await response.json()).accessToken;
+      return true;
+    })
+    .catch(() => false)
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+}
+
+async function authorizedFetch(
+  method: string,
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<Response> {
+  let response = await send(method, path, body, signal);
+  if (response.status === 401 && accessToken) {
+    if (await refreshOnce()) response = await send(method, path, body, signal);
+    if (response.status === 401) {
+      accessToken = null;
+      onSessionEnd();
+    }
+  }
+  if (!response.ok) throw await toError(response);
+  return response;
+}
+
+async function request<T>(method: string, path: string, body?: unknown, signal?: AbortSignal) {
+  const response = await authorizedFetch(method, path, body, signal);
+  if (response.status === 204) return undefined as T;
+  if (!response.headers.get('Content-Type')?.includes('json')) throw await toError(response);
+  return (await response.json()) as T;
+}
+
+export const apiGet = <T>(path: string, signal?: AbortSignal) =>
+  request<T>('GET', path, undefined, signal);
+export const apiPost = <T = void>(path: string, body: unknown = {}) =>
+  request<T>('POST', path, body);
+export const apiPut = <T = void>(path: string, body: unknown) => request<T>('PUT', path, body);
+export const apiFile = async (path: string) => (await authorizedFetch('GET', path)).blob();

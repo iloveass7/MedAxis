@@ -9,7 +9,11 @@ import {
   Stethoscope,
   type LucideIcon,
 } from 'lucide-react';
+import { Link } from 'react-router';
+import { homePath } from '../../components/AppShell';
 import { Brand } from '../../components/Brand';
+import { buttonClass } from '../../components/ui';
+import { useAuth } from '../../lib/auth';
 
 interface Service {
   title: string;
@@ -70,10 +74,14 @@ const services: Service[] = [
 ];
 
 export function LandingPage() {
+  const { user } = useAuth();
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 py-6 sm:px-7">
-      <header>
-        <Brand />
+      <header className="flex items-center justify-between">
+        <Brand detail="3 branches · Dhaka" />
+        <Link to={user ? homePath(user.role) : '/login'} className={buttonClass('secondary')}>
+          {user ? 'Open my workspace' : 'Sign in'}
+        </Link>
       </header>
 
       <main className="flex-1">
