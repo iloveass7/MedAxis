@@ -34,15 +34,22 @@ async function toError(response: Response): Promise<ApiError> {
   );
 }
 
-function send(method: string, path: string, body?: unknown, signal?: AbortSignal) {
+interface Options {
+  signal?: AbortSignal;
+  /** Lets the server recognise a repeated request, so it books or charges only once. */
+  idempotencyKey?: string;
+}
+
+function send(method: string, path: string, body?: unknown, options: Options = {}) {
   const headers = new Headers();
+  if (options.idempotencyKey) headers.set('Idempotency-Key', options.idempotencyKey);
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
   if (body !== undefined) headers.set('Content-Type', 'application/json');
   return fetch(`/api${path}`, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal,
+    signal: options.signal,
   });
 }
 
@@ -65,11 +72,11 @@ async function authorizedFetch(
   method: string,
   path: string,
   body?: unknown,
-  signal?: AbortSignal,
+  options?: Options,
 ): Promise<Response> {
-  let response = await send(method, path, body, signal);
+  let response = await send(method, path, body, options);
   if (response.status === 401 && accessToken) {
-    if (await refreshOnce()) response = await send(method, path, body, signal);
+    if (await refreshOnce()) response = await send(method, path, body, options);
     if (response.status === 401) {
       accessToken = null;
       onSessionEnd();
@@ -79,16 +86,16 @@ async function authorizedFetch(
   return response;
 }
 
-async function request<T>(method: string, path: string, body?: unknown, signal?: AbortSignal) {
-  const response = await authorizedFetch(method, path, body, signal);
+async function request<T>(method: string, path: string, body?: unknown, options?: Options) {
+  const response = await authorizedFetch(method, path, body, options);
   if (response.status === 204) return undefined as T;
   if (!response.headers.get('Content-Type')?.includes('json')) throw await toError(response);
   return (await response.json()) as T;
 }
 
 export const apiGet = <T>(path: string, signal?: AbortSignal) =>
-  request<T>('GET', path, undefined, signal);
-export const apiPost = <T = void>(path: string, body: unknown = {}) =>
-  request<T>('POST', path, body);
+  request<T>('GET', path, undefined, { signal });
+export const apiPost = <T = void>(path: string, body: unknown = {}, idempotencyKey?: string) =>
+  request<T>('POST', path, body, { idempotencyKey });
 export const apiPut = <T = void>(path: string, body: unknown) => request<T>('PUT', path, body);
 export const apiFile = async (path: string) => (await authorizedFetch('GET', path)).blob();

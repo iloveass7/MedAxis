@@ -3,7 +3,9 @@ import { pino } from 'pino';
 import request from 'supertest';
 import { loadEnv } from '../src/config/env.js';
 import type { Role, UserStatus } from '../src/generated/prisma/client.js';
+import { DAY_MS, dhakaDay, dhakaTime } from '../src/lib/dhaka-time.js';
 import type { AppContext } from '../src/lib/context.js';
+import { noRealtime } from '../src/lib/realtime.js';
 import { createApp } from '../src/app.js';
 import { createAccessToken } from '../src/modules/auth/tokens.js';
 import { nextPatientCode } from '../src/modules/patients/patients.service.js';
@@ -16,7 +18,7 @@ export const env = loadEnv({
   DATABASE_URL: testDatabaseUrl(),
   JWT_SECRET: 'only-used-by-the-automated-tests',
 });
-export const ctx: AppContext = { db, logger, env, rateLimits: false };
+export const ctx: AppContext = { db, logger, env, realtime: noRealtime, rateLimits: false };
 export const app = createApp(ctx);
 
 export const uniqueEmail = () => `${randomUUID()}@example.test`;
@@ -24,6 +26,45 @@ export const uniquePhone = () => `017${randomInt(10_000_000, 99_999_999)}`;
 
 export const createBranch = () =>
   db.branch.create({ data: { name: randomUUID(), latitude: 23.7, longitude: 90.4 } });
+
+interface SessionOptions {
+  capacity?: number;
+  slotMinutes?: number;
+  startsAt?: Date;
+  endsAt?: Date;
+}
+
+/** A session that covers all of today in Dhaka, so tests pass at any time of day. */
+export async function createSession(
+  doctorId: string,
+  branchId: string,
+  { capacity = 10, slotMinutes = 10, startsAt, endsAt }: SessionOptions = {},
+) {
+  const start = startsAt ?? dhakaTime(dhakaDay(new Date()));
+  return db.session.create({
+    data: {
+      doctorId,
+      branchId,
+      startsAt: start,
+      endsAt: endsAt ?? new Date(start.getTime() + DAY_MS - 1),
+      slotMinutes,
+      capacity,
+    },
+  });
+}
+
+/** A branch with a doctor, an assigned receptionist and a session today. */
+export async function createClinic(options: SessionOptions = {}) {
+  const [branch, doctor] = await Promise.all([createBranch(), createStaff('DOCTOR')]);
+  const [desk, session] = await Promise.all([
+    createStaff('RECEPTIONIST', { branchId: branch.id, assists: [doctor.doctorId] }),
+    createSession(doctor.doctorId, branch.id, options),
+  ]);
+  return { branch, doctor, desk, session };
+}
+
+export const book = (api: Api, sessionId: string, key = randomUUID(), body = {}) =>
+  api.post(`/sessions/${sessionId}/appointments`).set('Idempotency-Key', key).send(body);
 
 type StaffRole = Exclude<Role, 'PATIENT'>;
 interface StaffOptions {

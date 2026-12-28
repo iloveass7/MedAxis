@@ -1,4 +1,3 @@
-import { hash, verify } from '@node-rs/argon2';
 import type { Role } from '../../generated/prisma/client.js';
 import type { AppContext } from '../../lib/context.js';
 import { AppError } from '../../lib/errors.js';
@@ -6,6 +5,7 @@ import { isUniqueViolation, type Transaction } from '../../lib/prisma.js';
 import { recordAudit } from '../audit/audit.service.js';
 import { nextPatientCode } from '../patients/patients.service.js';
 import type { PatientSignUp, StaffSignUp } from './auth.schemas.js';
+import { hashPassword, verifyPassword } from './passwords.js';
 import { createRefreshToken, hashToken } from './tokens.js';
 
 const MAX_CERTIFICATE_BYTES = 2 * 1024 * 1024;
@@ -21,12 +21,10 @@ const departmentOf: Partial<Record<Role, string>> = {
 };
 
 // Checked when the email is unknown, so the reply takes as long as for a wrong password.
-const dummyHash = hash('no account uses this password');
+const dummyHash = hashPassword('no account uses this password');
 
 const wrongLogin = () => new AppError(401, 'WRONG_LOGIN', 'The email or password is not correct.');
 const sessionEnded = () => new AppError(401, 'SESSION_ENDED', 'Please sign in again.');
-
-export const hashPassword = (password: string) => hash(password);
 
 /** Trusts the file's first bytes, not the name or type the browser sends. */
 function readCertificate(contentBase64: string): {
@@ -155,7 +153,7 @@ export async function signUpStaff({ db }: AppContext, input: StaffSignUp): Promi
 
 export async function logIn({ db }: AppContext, email: string, password: string) {
   const user = await db.user.findUnique({ where: { email } });
-  const passwordMatches = await verify(user?.passwordHash ?? (await dummyHash), password);
+  const passwordMatches = await verifyPassword(user?.passwordHash ?? (await dummyHash), password);
   if (!user || !passwordMatches) throw wrongLogin();
 
   // Said only after the right password, so strangers cannot learn an account's status.

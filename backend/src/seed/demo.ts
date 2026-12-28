@@ -1,7 +1,8 @@
 import type { Role, UserStatus } from '../generated/prisma/client.js';
 import type { AppContext } from '../lib/context.js';
 import type { Transaction } from '../lib/prisma.js';
-import { hashPassword } from '../modules/auth/auth.service.js';
+import { DAY_MS, dhakaDay, dhakaTime } from '../lib/dhaka-time.js';
+import { hashPassword } from '../modules/auth/passwords.js';
 import { nextPatientCode } from '../modules/patients/patients.service.js';
 
 /** Published in the README on purpose. Every person here is fictional. */
@@ -169,16 +170,68 @@ async function seedPeople(tx: Transaction, passwordHash: string): Promise<void> 
   }
 }
 
-/** Safe to run on every start: people are created only once. */
+/** Doctor (by BMDC number), branch, room, start hour, end hour, minutes each, places. */
+const timetable: [string, string, string, number, number, number, number][] = [
+  // Open all day, so the live queue can be tried at any time.
+  ['BMDC-41209', 'Dhanmondi Main', '304', 8, 23, 15, 50],
+  ['BMDC-50211', 'Dhanmondi Main', '108', 16, 20, 12, 20],
+  ['BMDC-44718', 'Dhanmondi Main', '211', 10, 14, 15, 16],
+  ['BMDC-38914', 'Gulshan Diagnostic', '202', 9, 13, 15, 16],
+  ['BMDC-47302', 'Gulshan Diagnostic', '104', 17, 21, 15, 16],
+  ['BMDC-39655', 'Uttara Hub', '302', 11, 15, 20, 12],
+];
+
+/** Fills any day from today to a week ahead on which a demo doctor has no session yet. */
+async function seedSessions(tx: Transaction): Promise<void> {
+  const now = new Date();
+  for (const [
+    bmdcNumber,
+    branchName,
+    room,
+    startHour,
+    endHour,
+    slotMinutes,
+    capacity,
+  ] of timetable) {
+    const [doctor, branch] = await Promise.all([
+      tx.doctor.findUnique({ where: { bmdcNumber } }),
+      tx.branch.findUnique({ where: { name: branchName } }),
+    ]);
+    if (!doctor || !branch) continue;
+    const planned = await tx.session.findMany({
+      where: { doctorId: doctor.id, startsAt: { gte: dhakaTime(dhakaDay(now)) } },
+      select: { startsAt: true },
+    });
+    const busyDays = new Set(planned.map(({ startsAt }) => dhakaDay(startsAt)));
+    for (let offset = 0; offset <= 7; offset++) {
+      const day = dhakaDay(new Date(now.getTime() + offset * DAY_MS));
+      if (busyDays.has(day)) continue;
+      await tx.session.create({
+        data: {
+          doctorId: doctor.id,
+          branchId: branch.id,
+          room,
+          startsAt: dhakaTime(day, startHour),
+          endsAt: dhakaTime(day, endHour),
+          slotMinutes,
+          capacity,
+        },
+      });
+    }
+  }
+}
+
+/** Safe to run often: people are created once, and only missing sessions are added. */
 export async function seedDemo({ db, logger }: AppContext): Promise<void> {
-  const passwordHash = await hashPassword(DEMO_PASSWORD);
   await db.$transaction(
     async (tx) => {
       // Two servers may start together during a deploy.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(20261228)`;
-      if (await tx.user.findUnique({ where: { email: demoEmail('admin') } })) return;
-      await seedPeople(tx, passwordHash);
-      logger.info('Demo people created');
+      if (!(await tx.user.findUnique({ where: { email: demoEmail('admin') } }))) {
+        await seedPeople(tx, await hashPassword(DEMO_PASSWORD));
+        logger.info('Demo people created');
+      }
+      await seedSessions(tx);
     },
     { timeout: 60_000 },
   );

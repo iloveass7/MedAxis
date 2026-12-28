@@ -93,6 +93,9 @@ export function LandingPage() {
             One platform across all branches. Know when you will be seen, follow the live queue and
             read approved reports online.
           </p>
+          <Link to="/doctors" className={`${buttonClass()} mt-7`}>
+            Find a doctor
+          </Link>
         </section>
 
         <section aria-labelledby="services-title">

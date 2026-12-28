@@ -11,6 +11,7 @@ import { App } from './App';
 import { ToastProvider } from './components/Toast';
 import { ApiError } from './lib/api';
 import { AuthProvider } from './lib/auth';
+import { LiveProvider } from './lib/live';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -29,7 +30,9 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <ToastProvider>
           <AuthProvider>
-            <App />
+            <LiveProvider>
+              <App />
+            </LiveProvider>
           </AuthProvider>
         </ToastProvider>
       </BrowserRouter>
