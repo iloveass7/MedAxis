@@ -62,7 +62,12 @@ export async function seedHistory({ db, logger }: AppContext): Promise<void> {
         }),
         tx.user.findUniqueOrThrow({ where: { email: 'reception@medaxis.example' } }),
       ]);
-      const patientIds: string[] = [];
+      // Demo patients who can sign in get past visits too, so they can try writing a review.
+      const signInPatients = await tx.patient.findMany({
+        where: { email: { in: ['patient@medaxis.example', 'patient2@medaxis.example'] } },
+        orderBy: { email: 'asc' },
+      });
+      const patientIds = signInPatients.map(({ id }) => id);
       for (const [index, name] of names.entries()) {
         const { id } = await tx.patient.create({
           data: {
@@ -100,7 +105,7 @@ export async function seedHistory({ db, logger }: AppContext): Promise<void> {
           });
           if (cancelled) continue;
 
-          const first = next(names.length);
+          const first = next(patientIds.length);
           const visits = 3 + next(7);
           for (let index = 0; index < visits; index++) {
             const id = randomUUID();
