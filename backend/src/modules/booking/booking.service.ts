@@ -6,7 +6,7 @@ import { sessionRoom } from '../../lib/realtime.js';
 import { forbidden, type Actor } from '../../middleware/authenticate.js';
 import { recordAudit } from '../audit/audit.service.js';
 import { queueBookingConfirmation, queueTurnNear } from '../notifications/notifications.service.js';
-import { assertOpen, lockSession, worksAtDesk } from '../sessions/sessions.access.js';
+import { assertBookable, lockSession, worksAtDesk } from '../sessions/sessions.access.js';
 import { findAvailability } from './availability.js';
 
 interface BookingRequest {
@@ -35,7 +35,7 @@ export async function bookAppointment(
         throw new AppError(409, 'KEY_REUSED', 'This request was already used for another booking.');
       }
 
-      assertOpen(session);
+      assertBookable(session);
       const existing = await tx.appointment.findFirst({
         where: { sessionId, patientId, status: { not: 'CANCELLED' } },
       });

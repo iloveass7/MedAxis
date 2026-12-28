@@ -9,6 +9,7 @@ import { findVisits, queueNotifications, visitOf } from '../notifications/notifi
 import { assertOpen, canManageSession, lockSession } from './sessions.access.js';
 
 const ALTERNATIVES_SHOWN = 3;
+const CLOSE_AFTER_MS = 3 * 60 * 60 * 1000;
 
 /** Cancels the session, its appointments and tells every patient, all or nothing. */
 export async function cancelSession(
@@ -126,4 +127,40 @@ export async function delaySession(
   });
   ctx.outbox.wake();
   ctx.realtime.changed(sessionRoom(sessionId), branchRoom(branchId));
+}
+
+/** Closes sessions that nobody finished, some hours after their planned end. */
+export async function closeForgottenSessions(ctx: AppContext): Promise<void> {
+  const forgotten = {
+    status: { in: ['SCHEDULED' as const, 'IN_PROGRESS' as const] },
+    endsAt: { lt: new Date(Date.now() - CLOSE_AFTER_MS) },
+  };
+  const sessions = await ctx.db.session.findMany({ where: forgotten, select: { id: true } });
+  for (const { id: sessionId } of sessions) {
+    await ctx.db.$transaction(async (tx) => {
+      const session = await lockSession(tx, sessionId);
+      const { count } = await tx.session.updateMany({
+        where: { id: sessionId, ...forgotten },
+        data: { status: 'COMPLETED' },
+      });
+      if (count === 0) return;
+      await tx.appointment.updateMany({
+        where: { sessionId, status: 'IN_CONSULTATION' },
+        data: { status: 'COMPLETED' },
+      });
+      const absent = await tx.appointment.updateMany({
+        where: { sessionId, status: { in: ['BOOKED', 'CHECKED_IN', 'SKIPPED'] } },
+        data: { status: 'NO_SHOW' },
+      });
+      await recordAudit(tx, {
+        actorId: null,
+        branchId: session.branchId,
+        action: 'SESSION_CLOSED_AUTOMATICALLY',
+        entity: 'SESSION',
+        entityId: sessionId,
+        after: { noShows: absent.count },
+      });
+    });
+    ctx.realtime.changed(sessionRoom(sessionId));
+  }
 }

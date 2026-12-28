@@ -1,4 +1,5 @@
 import type { AppContext } from '../../lib/context.js';
+import { closeForgottenSessions } from '../sessions/session-changes.service.js';
 import { queueReminders, sendDueNotifications } from './notifications.service.js';
 
 const INTERVAL_MS = 30_000;
@@ -33,9 +34,11 @@ export function startOutbox(ctx: AppContext): Outbox {
   }
 
   async function round(): Promise<void> {
-    await queueReminders(ctx).catch((error: unknown) =>
-      ctx.logger.error({ err: error }, 'Creating reminders failed'),
-    );
+    for (const job of [closeForgottenSessions, queueReminders]) {
+      await job(ctx).catch((error: unknown) =>
+        ctx.logger.error({ err: error, job: job.name }, 'A background job failed'),
+      );
+    }
     await run();
   }
 
