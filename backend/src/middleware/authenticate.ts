@@ -8,6 +8,7 @@ import { verifyAccessToken } from '../modules/auth/tokens.js';
 export interface Actor {
   userId: string;
   email: string;
+  emailConfirmed: boolean;
   role: Role;
   name: string;
   patientId: string | null;
@@ -49,6 +50,7 @@ export async function loadActor(db: AppContext['db'], userId: string): Promise<A
   return {
     userId: user.id,
     email: user.email,
+    emailConfirmed: user.emailConfirmedAt !== null,
     role: user.role,
     name: staff?.name ?? patient?.name ?? user.email,
     patientId: patient?.id ?? null,

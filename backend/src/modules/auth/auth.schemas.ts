@@ -22,6 +22,12 @@ export const patientSignUpSchema = z.object({
   dateOfBirth: dateOfBirthSchema,
 });
 
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+
+const linkTokenSchema = z.string().min(20).max(100);
+export const setPasswordSchema = z.object({ token: linkTokenSchema, password: passwordSchema });
+export const confirmEmailSchema = z.object({ token: linkTokenSchema });
+
 const certificateSchema = z.object({
   fileName: z.string().trim().min(1).max(200),
   contentBase64: z.base64(),

@@ -63,6 +63,7 @@ const patients: [login: string | null, name: string, phone: string, born: string
 const demoEmail = (name: string) => `${name}@medaxis.example`;
 
 async function seedPeople(tx: Transaction, passwordHash: string): Promise<void> {
+  const emailConfirmedAt = new Date();
   const branchIds: string[] = [];
   for (const data of branches) branchIds.push((await tx.branch.create({ data })).id);
 
@@ -80,6 +81,7 @@ async function seedPeople(tx: Transaction, passwordHash: string): Promise<void> 
     data: {
       email: demoEmail('admin'),
       passwordHash,
+      emailConfirmedAt,
       role: 'ADMIN',
       status: 'ACTIVE',
       staffProfile: { create: { name: 'Tariq Mahmud' } },
@@ -89,6 +91,7 @@ async function seedPeople(tx: Transaction, passwordHash: string): Promise<void> 
   const doctorUser = (login: string, name: string, status: UserStatus) => ({
     email: demoEmail(login),
     passwordHash,
+    emailConfirmedAt,
     role: 'DOCTOR' as const,
     status,
     name,
@@ -135,6 +138,7 @@ async function seedPeople(tx: Transaction, passwordHash: string): Promise<void> 
       data: {
         email: demoEmail(login),
         passwordHash,
+        emailConfirmedAt,
         role,
         status,
         staffProfile: {
@@ -163,7 +167,7 @@ async function seedPeople(tx: Transaction, passwordHash: string): Promise<void> 
         dateOfBirth: new Date(born),
         email,
         user: email
-          ? { create: { email, passwordHash, role: 'PATIENT', status: 'ACTIVE' } }
+          ? { create: { email, passwordHash, emailConfirmedAt, role: 'PATIENT', status: 'ACTIVE' } }
           : undefined,
       },
     });

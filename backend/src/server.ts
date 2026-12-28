@@ -6,6 +6,7 @@ import { DAY_MS } from './lib/dhaka-time.js';
 import { createLogger } from './lib/logger.js';
 import { assertUtc, createDatabase } from './lib/prisma.js';
 import { noRealtime, startRealtime } from './lib/realtime.js';
+import { createFirstAdmin } from './modules/auth/account-links.service.js';
 import { createMailer } from './modules/notifications/mailer.js';
 import { noOutbox, startOutbox } from './modules/notifications/outbox.js';
 import { seedActivity } from './seed/demo-activity.js';
@@ -30,6 +31,8 @@ const server = createServer(createApp(ctx));
 ctx.realtime = startRealtime(server, db, env);
 
 await assertUtc(db);
+
+await createFirstAdmin(ctx);
 
 if (env.DEMO_DATA) {
   await seedDemo(ctx);

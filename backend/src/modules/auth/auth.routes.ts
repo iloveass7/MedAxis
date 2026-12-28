@@ -3,7 +3,20 @@ import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import type { AppContext } from '../../lib/context.js';
 import { AppError } from '../../lib/errors.js';
 import { actorOf, loadActor } from '../../middleware/authenticate.js';
-import { loginSchema, patientSignUpSchema, staffSignUpSchema } from './auth.schemas.js';
+import {
+  confirmEmail,
+  requestPasswordReset,
+  resendConfirmation,
+  setPassword,
+} from './account-links.service.js';
+import {
+  confirmEmailSchema,
+  forgotPasswordSchema,
+  loginSchema,
+  patientSignUpSchema,
+  setPasswordSchema,
+  staffSignUpSchema,
+} from './auth.schemas.js';
 import { logIn, logOut, rotateRefreshToken, signUpPatient, signUpStaff } from './auth.service.js';
 import { createAccessToken, REFRESH_TOKEN_DAYS } from './tokens.js';
 
@@ -83,6 +96,32 @@ export function authRoutes(ctx: AppContext): Router {
     const token: unknown = req.cookies[REFRESH_COOKIE];
     if (typeof token === 'string') await logOut(ctx, token);
     res.clearCookie(REFRESH_COOKIE, cookieOptions).status(204).end();
+  });
+
+  // Answers before looking the address up, so neither the reply nor its speed says whether
+  // the account exists.
+  router.post('/forgot-password', limiter(10, false), (req, res) => {
+    const { email } = forgotPasswordSchema.parse(req.body);
+    res.status(204).end();
+    requestPasswordReset(ctx, email).catch((error: unknown) => {
+      ctx.logger.error({ err: error }, 'Password reset email failed');
+    });
+  });
+
+  router.post('/set-password', limiter(20, false), async (req, res) => {
+    const { token, password } = setPasswordSchema.parse(req.body);
+    await setPassword(ctx, token, password);
+    res.clearCookie(REFRESH_COOKIE, cookieOptions).status(204).end();
+  });
+
+  router.post('/confirm-email', limiter(20, false), async (req, res) => {
+    await confirmEmail(ctx, confirmEmailSchema.parse(req.body).token);
+    res.status(204).end();
+  });
+
+  router.post('/resend-confirmation', limiter(5, false), async (req, res) => {
+    await resendConfirmation(ctx, actorOf(req));
+    res.status(204).end();
   });
 
   router.get('/me', (req, res) => {
