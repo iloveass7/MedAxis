@@ -1,3 +1,4 @@
+import type { Request } from 'express';
 import { z } from 'zod';
 
 export const idSchema = z.uuid();
@@ -28,3 +29,7 @@ export const pageQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
 });
+
+/** Lets a repeated request be recognised, so it books or charges only once. */
+export const idempotencyKeyOf = (req: Request): string =>
+  z.uuid({ error: 'Send a unique Idempotency-Key header.' }).parse(req.get('Idempotency-Key'));

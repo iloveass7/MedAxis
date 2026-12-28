@@ -18,6 +18,10 @@ import { NotFoundPage } from './features/landing/NotFoundPage';
 import { ProfilePage } from './features/patient/ProfilePage';
 import { DisplayPage } from './features/queue/DisplayPage';
 import { QueuePage } from './features/queue/QueuePage';
+import { ReportPage } from './features/patient/ReportPage';
+import { ReportsPage } from './features/patient/ReportsPage';
+import { LabOrdersPage } from './features/lab/LabOrdersPage';
+import { LabPage } from './features/lab/LabPage';
 import { PhoneListPage } from './features/reception/PhoneListPage';
 import { SessionsPage } from './features/sessions/SessionsPage';
 
@@ -38,6 +42,7 @@ export function App() {
             <Route path="welcome" element={<WelcomePage />} />
             <Route element={<RequireAccess roles={['PATIENT']} />}>
               <Route path="profile" element={<ProfilePage />} />
+              <Route path="reports" element={<ReportsPage />} />
               <Route path="appointments" element={<AppointmentsPage />} />
               <Route path="appointments/:id" element={<LiveQueuePage />} />
             </Route>
@@ -47,6 +52,13 @@ export function App() {
             </Route>
             <Route element={<RequireAccess roles={['RECEPTIONIST']} />}>
               <Route path="phone-list" element={<PhoneListPage />} />
+              <Route path="lab-orders" element={<LabOrdersPage />} />
+            </Route>
+            <Route element={<RequireAccess roles={['PATIENT', 'RECEPTIONIST']} />}>
+              <Route path="reports/:id" element={<ReportPage />} />
+            </Route>
+            <Route element={<RequireAccess roles={['LAB_TECHNICIAN', 'PATHOLOGIST']} />}>
+              <Route path="lab" element={<LabPage />} />
             </Route>
             <Route path="admin" element={<RequireAccess roles={['ADMIN']} />}>
               <Route path="staff" element={<StaffPage />} />

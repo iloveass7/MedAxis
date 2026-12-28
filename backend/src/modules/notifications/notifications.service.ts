@@ -9,6 +9,7 @@ interface NewNotification extends Message {
   type: NotificationType;
   /** Two notifications with the same key are one. The first is kept. */
   dedupeKey: string;
+  branchId: string;
   sessionId?: string;
 }
 
@@ -71,6 +72,7 @@ export async function queueBookingConfirmation(
       patient: visit.patient,
       type: 'BOOKING_CONFIRMED' as const,
       sessionId: visit.sessionId,
+      branchId: visit.session.branchId,
       dedupeKey: `booked:${visit.id}`,
     })),
   );
@@ -104,6 +106,7 @@ export async function queueTurnNear(
       patient: visit.patient,
       type: 'TURN_NEAR' as const,
       sessionId,
+      branchId: session.branchId,
       dedupeKey: `near:${visit.id}`,
     })),
   );
@@ -134,6 +137,7 @@ export async function queueReminders(ctx: AppContext, now = new Date()): Promise
       patient: visit.patient,
       type: 'APPOINTMENT_REMINDER' as const,
       sessionId: visit.sessionId,
+      branchId: visit.session.branchId,
       dedupeKey: `reminder:${visit.id}`,
     })),
   );

@@ -10,6 +10,7 @@ import {
 } from '../src/modules/notifications/notifications.service.js';
 import {
   book,
+  createBranch,
   createClinic,
   createPatient,
   createSession,
@@ -181,12 +182,13 @@ describe('reminders', () => {
 
 describe('sending', () => {
   async function queueOne() {
-    const patient = await createPatient();
+    const [patient, branch] = await Promise.all([createPatient(), createBranch()]);
     const dedupeKey = randomUUID();
     await queueNotifications(db, [
       {
         patient: { id: patient.patientId, email: patient.email },
         type: 'BOOKING_CONFIRMED',
+        branchId: branch.id,
         dedupeKey,
         subject: 'Test',
         body: 'Test',

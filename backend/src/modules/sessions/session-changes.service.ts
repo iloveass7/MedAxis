@@ -60,6 +60,7 @@ export async function cancelSession(
           patient: visit.patient,
           type: 'SESSION_CANCELLED' as const,
           sessionId,
+          branchId: session.branchId,
           dedupeKey: `cancelled:${visit.id}`,
         };
       }),
@@ -110,6 +111,7 @@ export async function delaySession(
         patient: visit.patient,
         type: 'SESSION_DELAYED' as const,
         sessionId,
+        branchId: session.branchId,
         dedupeKey: `delayed:${announcement}:${visit.id}`,
       })),
     );

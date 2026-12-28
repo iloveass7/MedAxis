@@ -221,9 +221,100 @@ export interface SentEmail {
 
 export interface PatientToPhone {
   id: string;
-  type: 'SESSION_CANCELLED' | 'SESSION_DELAYED';
+  type: 'SESSION_CANCELLED' | 'SESSION_DELAYED' | 'REPORT_READY';
   status: 'FAILED' | 'NO_EMAIL';
-  doctor: string;
-  startsAt: string;
+  /** Empty for reports, which have no session. */
+  doctor: string | null;
+  startsAt: string | null;
   patient: { name: string; phone: string; patientCode: string };
+}
+
+export type LabStage =
+  'ORDERED' | 'SAMPLE_COLLECTED' | 'PROCESSING' | 'RESULT_ENTERED' | 'APPROVED' | 'DELIVERED';
+
+export interface LabTest {
+  id: string;
+  name: string;
+  pricePaisa: number;
+}
+
+export interface LabPatient {
+  patientCode: string;
+  dateOfBirth: string;
+  gender: string | null;
+}
+
+export interface LabWorkItem {
+  id: string;
+  stage: LabStage;
+  version: number;
+  test: string;
+  orderedAt: string;
+  patient: LabPatient;
+  barcode: string | null;
+}
+
+export interface ResultRow {
+  key: string;
+  label: string;
+  unit: string;
+  min: number | null;
+  max: number | null;
+  value: number | null;
+  flag: 'LOW' | 'NORMAL' | 'HIGH' | null;
+}
+
+export interface LabItemDetail extends LabWorkItem {
+  fields: Omit<ResultRow, 'value' | 'flag'>[];
+  results: {
+    version: number;
+    enteredBy: string | null;
+    approvedBy: string | null;
+    correctionReason: string | null;
+    createdAt: string;
+    rows: ResultRow[];
+  }[];
+  events: {
+    fromStage: LabStage | null;
+    toStage: LabStage;
+    reason: string | null;
+    createdAt: string;
+    actor: string;
+  }[];
+}
+
+export interface LabOrder {
+  id: string;
+  createdAt: string;
+  patient: { name: string; patientCode: string; phone: string };
+  items: {
+    id: string;
+    stage: LabStage;
+    version: number;
+    handedOverAt: string | null;
+    test: { name: string };
+  }[];
+}
+
+export interface MyReport {
+  id: string;
+  stage: LabStage;
+  isReady: boolean;
+  isNew: boolean;
+  test: string;
+  branch: string;
+  orderedAt: string;
+}
+
+export interface Report {
+  id: string;
+  test: string;
+  branch: string;
+  orderedAt: string;
+  patient: LabPatient & { name: string };
+  version: number;
+  approvedAt: string;
+  approvedBy: string | null;
+  correctionReason: string | null;
+  rows: ResultRow[];
 }

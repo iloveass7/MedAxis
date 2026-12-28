@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../components/Toast';
+import { refreshData } from './refresh';
 
 /**
  * Runs a change, then reloads what is on screen. Data is also reloaded after a failure,
@@ -20,6 +21,6 @@ export function useAction<Input = void, Result = unknown>(
     onError: (error) => {
       if (!options.quiet) toast(error.message, 'error');
     },
-    onSettled: () => queryClient.invalidateQueries(),
+    onSettled: () => refreshData(queryClient),
   });
 }

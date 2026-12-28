@@ -170,6 +170,53 @@ async function seedPeople(tx: Transaction, passwordHash: string): Promise<void> 
   }
 }
 
+const field = (
+  key: string,
+  label: string,
+  unit: string,
+  min: number | null,
+  max: number | null,
+) => ({
+  key,
+  label,
+  unit,
+  min,
+  max,
+});
+
+const labTests = [
+  {
+    name: 'Complete Blood Count (CBC)',
+    pricePaisa: 60_000,
+    fields: [
+      field('hemoglobin', 'Hemoglobin', 'g/dL', 12, 16.5),
+      field('wbc', 'White blood cells', '×10⁹/L', 4, 11),
+      field('platelets', 'Platelets', '×10⁹/L', 150, 450),
+    ],
+  },
+  {
+    name: 'Lipid Profile',
+    pricePaisa: 140_000,
+    fields: [
+      field('cholesterol', 'Total cholesterol', 'mg/dL', null, 200),
+      field('ldl', 'LDL cholesterol', 'mg/dL', null, 130),
+      field('hdl', 'HDL cholesterol', 'mg/dL', 40, null),
+      field('triglycerides', 'Triglycerides', 'mg/dL', null, 150),
+    ],
+  },
+  { name: 'HbA1c', pricePaisa: 90_000, fields: [field('hba1c', 'HbA1c', '%', 4, 5.6)] },
+  {
+    name: 'Fasting Blood Sugar',
+    pricePaisa: 20_000,
+    fields: [field('glucose', 'Glucose', 'mmol/L', 3.9, 5.5)],
+  },
+  {
+    name: 'Serum Creatinine',
+    pricePaisa: 45_000,
+    fields: [field('creatinine', 'Creatinine', 'mg/dL', 0.6, 1.3)],
+  },
+];
+
 /** Doctor (by BMDC number), branch, room, start hour, end hour, minutes each, places. */
 const timetable: [string, string, string, number, number, number, number][] = [
   // Open all day, so the live queue can be tried at any time.
@@ -231,6 +278,7 @@ export async function seedDemo({ db, logger }: AppContext): Promise<void> {
         await seedPeople(tx, await hashPassword(DEMO_PASSWORD));
         logger.info('Demo people created');
       }
+      await tx.labTest.createMany({ data: labTests, skipDuplicates: true });
       await seedSessions(tx);
     },
     { timeout: 60_000 },

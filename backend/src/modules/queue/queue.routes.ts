@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../../lib/context.js';
-import { idParams, idSchema, reasonSchema } from '../../lib/validation.js';
+import { idempotencyKeyOf, idParams, idSchema, reasonSchema } from '../../lib/validation.js';
 import { actorOf, requireRole } from '../../middleware/authenticate.js';
 import {
   appointmentNotFound,
@@ -30,9 +30,7 @@ export function sessionQueueRoutes(ctx: AppContext): Router {
   router.post('/:id/appointments', requireRole('PATIENT', 'RECEPTIONIST'), async (req, res) => {
     const { id } = idParams.parse(req.params);
     const actor = actorOf(req);
-    const idempotencyKey = z
-      .uuid({ error: 'Send a unique Idempotency-Key header.' })
-      .parse(req.get('Idempotency-Key'));
+    const idempotencyKey = idempotencyKeyOf(req);
     const patientId =
       actor.role === 'PATIENT'
         ? actor.patientId!

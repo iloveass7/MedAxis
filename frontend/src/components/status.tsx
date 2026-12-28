@@ -1,4 +1,4 @@
-import type { AppointmentStatus, SessionStatus } from '../lib/types';
+import type { AppointmentStatus, LabStage, SessionStatus } from '../lib/types';
 import { Badge, type Tone } from './ui';
 
 const appointments: Record<AppointmentStatus, [Tone, string]> = {
@@ -17,6 +17,28 @@ const sessions: Record<SessionStatus, [Tone, string]> = {
   COMPLETED: ['neutral', 'Finished'],
   CANCELLED: ['error', 'Cancelled'],
 };
+
+export const labStageNames: Record<LabStage, string> = {
+  ORDERED: 'Ordered',
+  SAMPLE_COLLECTED: 'Sample collected',
+  PROCESSING: 'Processing',
+  RESULT_ENTERED: 'Waiting for approval',
+  APPROVED: 'Report ready',
+  DELIVERED: 'Delivered',
+};
+
+const labTones: Record<LabStage, Tone> = {
+  ORDERED: 'neutral',
+  SAMPLE_COLLECTED: 'info',
+  PROCESSING: 'warning',
+  RESULT_ENTERED: 'error',
+  APPROVED: 'success',
+  DELIVERED: 'neutral',
+};
+
+export function LabBadge({ stage }: { stage: LabStage }) {
+  return <Badge tone={labTones[stage]}>{labStageNames[stage]}</Badge>;
+}
 
 export function AppointmentBadge({ status }: { status: AppointmentStatus }) {
   const [tone, label] = appointments[status];

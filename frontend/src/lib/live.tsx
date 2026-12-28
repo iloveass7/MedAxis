@@ -3,6 +3,7 @@ import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { apiGet, getAccessToken } from './api';
 import { useAuth } from './auth';
+import { refreshData } from './refresh';
 
 /** The open connection, or null while there is none. */
 const LiveContext = createContext<Socket | null>(null);
@@ -27,7 +28,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       auth: (send) => send({ token: getAccessToken() ?? undefined }),
     });
     let retryTimer: number | undefined;
-    const reload = () => void queryClient.invalidateQueries();
+    const reload = () => void refreshData(queryClient);
 
     connection.on('connect', () => {
       setSocket(connection);
