@@ -37,15 +37,15 @@ The web app runs at http://localhost:5173 and the API at http://localhost:4000.
 
 Set `DEMO_DATA=true` in `backend/.env` to create fictional people when the API starts. Every account uses the password `MedAxis-demo-2026`.
 
-| Role | Email |
-|---|---|
-| Admin | `admin@medaxis.example` |
-| Doctor | `nusrat@medaxis.example` |
-| Receptionist | `reception@medaxis.example` |
-| Lab technician | `lab@medaxis.example` |
-| Pathologist | `pathologist@medaxis.example` |
-| Finance | `finance@medaxis.example` |
-| Patient | `patient@medaxis.example` |
+| Role           | Email                         |
+| -------------- | ----------------------------- |
+| Admin          | `admin@medaxis.example`       |
+| Doctor         | `nusrat@medaxis.example`      |
+| Receptionist   | `reception@medaxis.example`   |
+| Lab technician | `lab@medaxis.example`         |
+| Pathologist    | `pathologist@medaxis.example` |
+| Finance        | `finance@medaxis.example`     |
+| Patient        | `patient@medaxis.example`     |
 
 ## Checks
 
