@@ -8,6 +8,8 @@ import type { AppContext } from '../src/lib/context.js';
 import { noRealtime } from '../src/lib/realtime.js';
 import { createApp } from '../src/app.js';
 import { createAccessToken } from '../src/modules/auth/tokens.js';
+import { createMailer } from '../src/modules/notifications/mailer.js';
+import { noOutbox } from '../src/modules/notifications/outbox.js';
 import { nextPatientCode } from '../src/modules/patients/patients.service.js';
 import { createTestDatabase, testDatabaseUrl } from './test-database.js';
 
@@ -18,7 +20,15 @@ export const env = loadEnv({
   DATABASE_URL: testDatabaseUrl(),
   JWT_SECRET: 'only-used-by-the-automated-tests',
 });
-export const ctx: AppContext = { db, logger, env, realtime: noRealtime, rateLimits: false };
+export const ctx: AppContext = {
+  db,
+  logger,
+  env,
+  realtime: noRealtime,
+  mailer: createMailer(env),
+  outbox: noOutbox,
+  rateLimits: false,
+};
 export const app = createApp(ctx);
 
 export const uniqueEmail = () => `${randomUUID()}@example.test`;

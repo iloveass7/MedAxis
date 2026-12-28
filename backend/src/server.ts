@@ -6,13 +6,23 @@ import { DAY_MS } from './lib/dhaka-time.js';
 import { createLogger } from './lib/logger.js';
 import { createDatabase } from './lib/prisma.js';
 import { noRealtime, startRealtime } from './lib/realtime.js';
+import { createMailer } from './modules/notifications/mailer.js';
+import { noOutbox, startOutbox } from './modules/notifications/outbox.js';
 import { seedDemo } from './seed/demo.js';
 
 const env = loadEnv();
 const logger = createLogger(env.LOG_LEVEL);
 const db = createDatabase(env.DATABASE_URL);
 
-const ctx: AppContext = { db, logger, env, realtime: noRealtime, rateLimits: true };
+const ctx: AppContext = {
+  db,
+  logger,
+  env,
+  realtime: noRealtime,
+  mailer: createMailer(env),
+  outbox: noOutbox,
+  rateLimits: true,
+};
 const server = createServer(createApp(ctx));
 // Attached last, because Socket.IO must handle its own requests before Express sees them.
 ctx.realtime = startRealtime(server, db, env);
@@ -24,6 +34,8 @@ if (env.DEMO_DATA) {
     seedDemo(ctx).catch((error: unknown) => logger.error({ err: error }, 'Demo data failed'));
   }, DAY_MS / 24).unref();
 }
+
+ctx.outbox = startOutbox(ctx);
 
 server.on('error', (error) => {
   logger.fatal({ err: error }, 'API could not start');

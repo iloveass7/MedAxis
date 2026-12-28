@@ -3,10 +3,11 @@ import { z } from 'zod';
 import type { AppContext } from '../../lib/context.js';
 import { dhakaDay, dhakaTime } from '../../lib/dhaka-time.js';
 import { AppError } from '../../lib/errors.js';
-import { idSchema } from '../../lib/validation.js';
+import { idParams, idSchema, reasonSchema } from '../../lib/validation.js';
 import { actorOf, forbidden, requireRole } from '../../middleware/authenticate.js';
 import { recordAudit } from '../audit/audit.service.js';
 import { findAvailability } from '../booking/availability.js';
+import { cancelSession, delaySession } from './session-changes.service.js';
 import { canManageSession } from './sessions.access.js';
 
 const createSchema = z
@@ -108,6 +109,21 @@ export function sessionRoutes(ctx: AppContext): Router {
         canManage: canManageSession(actor, session),
       })),
     );
+  });
+
+  router.post('/:id/cancel', requireRole('DOCTOR', 'RECEPTIONIST'), async (req, res) => {
+    const { id } = idParams.parse(req.params);
+    const { reason } = z.object({ reason: reasonSchema }).parse(req.body);
+    res.json(await cancelSession(ctx, actorOf(req), id, reason));
+  });
+
+  router.post('/:id/delay', requireRole('DOCTOR', 'RECEPTIONIST'), async (req, res) => {
+    const { id } = idParams.parse(req.params);
+    const { delayMinutes, reason } = z
+      .object({ delayMinutes: z.number().int().min(5).max(240), reason: reasonSchema })
+      .parse(req.body);
+    await delaySession(ctx, actorOf(req), id, delayMinutes, reason);
+    res.status(204).end();
   });
 
   return router;
