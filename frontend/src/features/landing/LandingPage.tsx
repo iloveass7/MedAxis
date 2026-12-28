@@ -12,6 +12,7 @@ import {
 import { Link } from 'react-router';
 import { homePath } from '../../components/AppShell';
 import { Brand } from '../../components/Brand';
+import { PanelDiscs } from '../../components/CanvasBackground';
 import { buttonClass } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 
@@ -85,8 +86,9 @@ export function LandingPage() {
       </header>
 
       <main className="flex-1">
-        <section className="mx-auto max-w-2xl py-14 text-center sm:py-20">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-balance sm:text-[40px] sm:leading-12">
+        <section className="from-surface/90 to-surface/35 relative isolate mt-8 rounded-[28px] border border-white/80 bg-linear-to-b px-5 py-16 text-center shadow-[0_24px_60px_rgb(74_95_152/0.14)] sm:py-24">
+          <PanelDiscs />
+          <h1 className="font-display mx-auto max-w-2xl text-3xl font-bold tracking-tight text-balance sm:text-[40px] sm:leading-12">
             Unified and transparent healthcare
           </h1>
           <p className="text-on-surface-variant mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-pretty">
@@ -98,7 +100,7 @@ export function LandingPage() {
           </Link>
         </section>
 
-        <section aria-labelledby="services-title">
+        <section aria-labelledby="services-title" className="mt-14">
           <h2 id="services-title" className="font-display text-center text-[22px] font-semibold">
             Our services
           </h2>

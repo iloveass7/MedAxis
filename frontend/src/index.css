@@ -6,9 +6,13 @@
   --font-body: 'Commissioner Variable', sans-serif;
   --font-mono: 'Source Code Pro Variable', monospace;
 
-  --color-canvas: #cfd8ec;
-  --color-canvas-orb-primary: #2b4c9b;
-  --color-canvas-orb-secondary: #8ca6e8;
+  --color-canvas: #c2cce6;
+  --color-canvas-end: #d6dcec;
+  --color-canvas-panel: #f2f5ff;
+  --color-canvas-panel-end: #dce1f0;
+  --color-canvas-disc: #4a5f98;
+  --color-canvas-disc-soft: #8797bb;
+  --color-canvas-disc-pale: #a9b6dc;
 
   --color-surface: #f8faff;
   --color-surface-lowest: #ffffff;
@@ -53,7 +57,8 @@
 
 @layer base {
   body {
-    @apply bg-canvas font-body text-on-surface min-h-dvh text-sm antialiased;
+    background-image: linear-gradient(var(--color-canvas), var(--color-canvas-end));
+    @apply bg-canvas-end font-body text-on-surface min-h-dvh text-sm antialiased;
   }
 
   :focus-visible {

@@ -62,7 +62,7 @@ export function Card({ className, children }: { className?: string; children: Re
   return (
     <section
       className={cx(
-        'border-outline-variant/40 bg-surface-lowest/90 shadow-card rounded-xl border p-5',
+        'border-outline-variant/60 bg-surface-lowest/75 shadow-card rounded-xl border p-5',
         className,
       )}
     >
