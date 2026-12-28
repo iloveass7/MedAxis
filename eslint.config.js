@@ -8,6 +8,15 @@ export default tseslint.config(
   js.configs.recommended,
   tseslint.configs.recommended,
   {
+    rules: {
+      // A leading underscore marks a value that is left out on purpose.
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+    },
+  },
+  {
     files: ['backend/**/*.ts'],
     languageOptions: { globals: globals.node },
     rules: { 'no-console': 'error' },

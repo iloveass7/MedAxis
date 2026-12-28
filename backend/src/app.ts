@@ -1,24 +1,39 @@
+import cookieParser from 'cookie-parser';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
-import type { Logger } from 'pino';
+import type { AppContext } from './lib/context.js';
 import { requestLogger } from './lib/logger.js';
-import type { Database } from './lib/prisma.js';
+import { authenticate } from './middleware/authenticate.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
+import { auditRoutes } from './modules/audit/audit.routes.js';
+import { authRoutes } from './modules/auth/auth.routes.js';
+import { branchRoutes } from './modules/branches/branches.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
+import { patientRoutes } from './modules/patients/patients.routes.js';
+import { staffRoutes } from './modules/staff/staff.routes.js';
 
-export interface AppDependencies {
-  db: Database;
-  logger: Logger;
-}
+const smallJson = express.json({ limit: '100kb' });
 
-export function createApp({ db, logger }: AppDependencies): Express {
+export function createApp(ctx: AppContext): Express {
   const app = express();
+  app.set('trust proxy', ctx.env.TRUST_PROXY_HOPS);
 
-  app.use(requestLogger(logger));
+  app.use(requestLogger(ctx.logger));
   app.use(helmet());
-  app.use(express.json({ limit: '100kb' }));
+  app.use('/api/health', healthRoutes(ctx.db));
 
-  app.use('/api/health', healthRoutes(db));
+  // Staff sign-up carries a certificate, so that route reads its own larger body.
+  app.use((req, res, next) =>
+    req.path === '/api/auth/signup/staff' ? next() : smallJson(req, res, next),
+  );
+  app.use(cookieParser());
+  app.use(authenticate(ctx));
+
+  app.use('/api/auth', authRoutes(ctx));
+  app.use('/api/patients', patientRoutes(ctx));
+  app.use('/api/branches', branchRoutes(ctx));
+  app.use('/api/staff', staffRoutes(ctx));
+  app.use('/api/audit-logs', auditRoutes(ctx));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
