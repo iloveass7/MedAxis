@@ -7,6 +7,7 @@ import { sessionRoom } from '../../lib/realtime.js';
 import { forbidden, type Actor } from '../../middleware/authenticate.js';
 import { recordAudit } from '../audit/audit.service.js';
 import { findAppointment } from '../booking/booking.service.js';
+import { queueTurnNear } from '../notifications/notifications.service.js';
 import {
   assertOpen,
   canManageSession,
@@ -75,7 +76,9 @@ export async function moveAppointment(
       before: { status: appointment.status },
       after: { status: to },
     });
+    await queueTurnNear(ctx, tx, sessionId);
   });
+  ctx.outbox.wake();
   ctx.realtime.changed(sessionRoom(sessionId));
 }
 
@@ -136,8 +139,10 @@ export async function callNext(
         calledSerial: following?.serialNo ?? null,
       },
     });
+    await queueTurnNear(ctx, tx, sessionId);
     return following ?? null;
   });
+  ctx.outbox.wake();
   ctx.realtime.changed(sessionRoom(sessionId));
   return next;
 }

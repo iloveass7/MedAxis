@@ -7,6 +7,7 @@ import { createApp } from '../src/app.js';
 import { Prisma, type AppointmentStatus } from '../src/generated/prisma/client.js';
 import { sessionRoom, startRealtime } from '../src/lib/realtime.js';
 import { averageMinutes, placeInQueue, rejoinPosition } from '../src/modules/queue/queue.rules.js';
+import { closeForgottenSessions } from '../src/modules/sessions/session-changes.service.js';
 import { app, book, createClinic, createPatient, ctx, db, env, type Api } from './support.js';
 
 afterAll(() => db.$disconnect());
@@ -123,6 +124,36 @@ describe('running a queue', () => {
       select: { status: true },
     });
     expect(statuses).toEqual([{ status: 'COMPLETED' }, { status: 'NO_SHOW' }]);
+  });
+
+  it('keeps calling patients when the doctor runs past the planned end', async () => {
+    const { doctor, session, callNext } = await startQueue(1);
+    const endsAt = new Date(Date.now() - 1000);
+    await db.session.update({
+      where: { id: session.id },
+      data: { endsAt, startsAt: new Date(endsAt.getTime() - 1000) },
+    });
+    expect((await book((await createPatient()).api, session.id)).status).toBe(409);
+    expect((await callNext(doctor.api, null)).body.calledSerial).toBe(1);
+  });
+
+  it('closes a session that nobody finished', async () => {
+    const { session, patients } = await startQueue(1);
+    const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000);
+    await db.session.update({
+      where: { id: session.id },
+      data: { startsAt: hoursAgo(6), endsAt: hoursAgo(4) },
+    });
+    await closeForgottenSessions(ctx);
+    const closed = await db.session.findUniqueOrThrow({
+      where: { id: session.id },
+      include: { appointments: true },
+    });
+    expect(closed.status).toBe('COMPLETED');
+    expect(closed.appointments[0]).toMatchObject({
+      id: patients[0]!.appointmentId,
+      status: 'NO_SHOW',
+    });
   });
 
   it('gives the queue to its own staff only, and medical notes to the doctor only', async () => {

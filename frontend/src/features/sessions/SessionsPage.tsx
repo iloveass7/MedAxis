@@ -21,6 +21,7 @@ import { useUser } from '../../lib/auth';
 import { dhakaDay, formatDate, formatTime } from '../../lib/format';
 import type { Branch, DoctorResult, StaffSession } from '../../lib/types';
 import { useAction } from '../../lib/useAction';
+import { SessionActions } from './SessionActions';
 
 /** Reads a date and time as Dhaka time, whatever the computer's own time zone. */
 const fromDhaka = (date: unknown, time: unknown) => new Date(`${date}T${time}:00+06:00`);
@@ -258,14 +259,20 @@ export function SessionsPage() {
                       <SessionBadge status={session.status} />
                     </td>
                     <td>
-                      {dhakaDay(session.startsAt) === dhakaDay() && (
-                        <Link
-                          to={`/queue?session=${session.id}`}
-                          className={buttonClass('quiet', 'sm')}
-                        >
-                          Open queue
-                        </Link>
-                      )}
+                      <div className="flex flex-wrap gap-1.5">
+                        {dhakaDay(session.startsAt) === dhakaDay() && (
+                          <Link
+                            to={`/queue?session=${session.id}`}
+                            className={buttonClass('quiet', 'sm')}
+                          >
+                            Open queue
+                          </Link>
+                        )}
+                        {session.canManage &&
+                          ['SCHEDULED', 'IN_PROGRESS'].includes(session.status) && (
+                            <SessionActions session={session} size="sm" />
+                          )}
+                      </div>
                     </td>
                   </tr>
                 ))}

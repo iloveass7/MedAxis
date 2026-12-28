@@ -1,5 +1,7 @@
 import type { Logger } from 'pino';
 import type { Env } from '../config/env.js';
+import type { Mailer } from '../modules/notifications/mailer.js';
+import type { Outbox } from '../modules/notifications/outbox.js';
 import type { Database } from './prisma.js';
 import type { Realtime } from './realtime.js';
 
@@ -9,6 +11,8 @@ export interface AppContext {
   logger: Logger;
   env: Env;
   realtime: Realtime;
+  mailer: Mailer;
+  outbox: Outbox;
   /** Off in most tests, which sign in far more often than a person would. */
   rateLimits: boolean;
 }

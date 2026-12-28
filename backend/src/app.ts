@@ -10,6 +10,7 @@ import { authRoutes } from './modules/auth/auth.routes.js';
 import { branchRoutes } from './modules/branches/branches.routes.js';
 import { doctorRoutes } from './modules/doctors/doctors.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
+import { notificationRoutes } from './modules/notifications/notifications.routes.js';
 import { patientRoutes } from './modules/patients/patients.routes.js';
 import { appointmentRoutes, sessionQueueRoutes } from './modules/queue/queue.routes.js';
 import { sessionRoutes } from './modules/sessions/sessions.routes.js';
@@ -39,6 +40,7 @@ export function createApp(ctx: AppContext): Express {
   app.use('/api/doctors', doctorRoutes(ctx));
   app.use('/api/sessions', sessionRoutes(ctx), sessionQueueRoutes(ctx));
   app.use('/api/appointments', appointmentRoutes(ctx));
+  app.use('/api/notifications', notificationRoutes(ctx));
   app.use('/api/audit-logs', auditRoutes(ctx));
 
   app.use(notFoundHandler);

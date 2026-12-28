@@ -108,6 +108,7 @@ model User {
   labEvents           LabEvent[]
   approvedDiscounts   Invoice[]
   recordedPayments    Payment[]
+  phonedNotifications Notification[]
 
   @@index([role, status])
   @@map("users")
@@ -485,10 +486,13 @@ model Notification {
   lastError String?            @map("last_error")
   sendAfter DateTime           @default(now()) @map("send_after") @db.Timestamptz(3)
   sentAt    DateTime?          @map("sent_at") @db.Timestamptz(3)
+  phonedAt  DateTime?          @map("phoned_at") @db.Timestamptz(3)
+  phonedBy  String?            @map("phoned_by") @db.Uuid
   createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
 
   patient Patient  @relation(fields: [patientId], references: [id], onDelete: Restrict)
   session Session? @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  caller  User?    @relation(fields: [phonedBy], references: [id], onDelete: Restrict)
 
   @@index([status, sendAfter])
   @@index([sessionId])

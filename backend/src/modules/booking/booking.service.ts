@@ -5,7 +5,8 @@ import { isUniqueViolation } from '../../lib/prisma.js';
 import { sessionRoom } from '../../lib/realtime.js';
 import { forbidden, type Actor } from '../../middleware/authenticate.js';
 import { recordAudit } from '../audit/audit.service.js';
-import { assertOpen, lockSession, worksAtDesk } from '../sessions/sessions.access.js';
+import { queueBookingConfirmation, queueTurnNear } from '../notifications/notifications.service.js';
+import { assertBookable, lockSession, worksAtDesk } from '../sessions/sessions.access.js';
 import { findAvailability } from './availability.js';
 
 interface BookingRequest {
@@ -34,7 +35,7 @@ export async function bookAppointment(
         throw new AppError(409, 'KEY_REUSED', 'This request was already used for another booking.');
       }
 
-      assertOpen(session);
+      assertBookable(session);
       const existing = await tx.appointment.findFirst({
         where: { sessionId, patientId, status: { not: 'CANCELLED' } },
       });
@@ -54,8 +55,11 @@ export async function bookAppointment(
         entityId: created.id,
         after: { serialNo, sessionId },
       });
+      await queueBookingConfirmation(ctx, tx, created.id);
+      await queueTurnNear(ctx, tx, sessionId);
       return created;
     });
+    ctx.outbox.wake();
     ctx.realtime.changed(sessionRoom(sessionId));
     return appointment;
   } catch (error) {
@@ -92,7 +96,9 @@ export async function cancelAppointment(
       after: { status: 'CANCELLED' },
       reason,
     });
+    await queueTurnNear(ctx, tx, sessionId);
   });
+  ctx.outbox.wake();
   ctx.realtime.changed(sessionRoom(sessionId));
 }
 

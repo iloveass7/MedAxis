@@ -37,11 +37,17 @@ export async function lockSession(tx: Transaction, sessionId: string): Promise<S
   return session;
 }
 
-export function assertOpen(session: Session, now = new Date()): void {
+const sessionEnded = () => new AppError(409, 'SESSION_ENDED', 'This session has ended.');
+
+/** The queue may run past the planned end, because doctors do. */
+export function assertOpen(session: Session): void {
   if (session.status === 'CANCELLED') {
     throw new AppError(409, 'SESSION_CANCELLED', 'This session was cancelled.');
   }
-  if (session.status === 'COMPLETED' || session.endsAt <= now) {
-    throw new AppError(409, 'SESSION_ENDED', 'This session has ended.');
-  }
+  if (session.status === 'COMPLETED') throw sessionEnded();
+}
+
+export function assertBookable(session: Session): void {
+  assertOpen(session);
+  if (session.endsAt <= new Date()) throw sessionEnded();
 }

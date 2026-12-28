@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Clock, MapPin } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import {
   Badge,
   Button,
@@ -189,7 +189,9 @@ const noFilters = { search: '', specialty: '', branchId: '', date: '' };
 export function DoctorsPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [filters, setFilters] = useState(noFilters);
+  // Cancellation emails link here with the doctor already searched for.
+  const [params] = useSearchParams();
+  const [filters, setFilters] = useState({ ...noFilters, search: params.get('search') ?? '' });
   const [booking, setBooking] = useState<{ doctor: DoctorResult; session: OpenSession } | null>(
     null,
   );
@@ -268,7 +270,11 @@ export function DoctorsPage() {
                     onBook={(session) =>
                       user
                         ? setBooking({ doctor, session })
-                        : navigate('/login', { state: { from: '/doctors' } })
+                        : navigate('/login', {
+                            state: {
+                              from: `/doctors?${new URLSearchParams({ search: doctor.name })}`,
+                            },
+                          })
                     }
                   />
                 </li>

@@ -4,7 +4,9 @@ import {
   CalendarDays,
   ListOrdered,
   LogOut,
+  Mail,
   Menu,
+  Phone,
   ScrollText,
   Search,
   UserRound,
@@ -36,9 +38,11 @@ export const navItems: NavItem[] = [
   { to: '/appointments', label: 'My appointments', icon: CalendarCheck, roles: ['PATIENT'] },
   { to: '/queue', label: 'Queue', icon: ListOrdered, roles: ['DOCTOR', 'RECEPTIONIST'] },
   { to: '/sessions', label: 'Sessions', icon: CalendarDays, roles: ['DOCTOR', 'RECEPTIONIST'] },
+  { to: '/phone-list', label: 'Patients to phone', icon: Phone, roles: ['RECEPTIONIST'] },
   { to: '/profile', label: 'My profile', icon: UserRound, roles: ['PATIENT'] },
   { to: '/admin/staff', label: 'Staff', icon: UsersRound, roles: ['ADMIN'] },
   { to: '/admin/branches', label: 'Branches', icon: Building2, roles: ['ADMIN'] },
+  { to: '/admin/emails', label: 'Sent emails', icon: Mail, roles: ['ADMIN'] },
   { to: '/admin/audit', label: 'Audit log', icon: ScrollText, roles: ['ADMIN'] },
 ];
 

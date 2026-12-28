@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { AppointmentBadge, LiveBadge, SessionBadge } from '../../components/status';
 import {
+  Badge,
   Button,
   buttonClass,
   Card,
@@ -25,6 +26,7 @@ import type {
   StaffSession,
 } from '../../lib/types';
 import { useAction } from '../../lib/useAction';
+import { SessionActions } from '../sessions/SessionActions';
 import { AddPatientModal } from './AddPatientModal';
 
 type RowAction = 'check-in' | 'rejoin' | 'no-show';
@@ -200,6 +202,9 @@ function SessionDesk({ sessionId }: { sessionId: string }) {
               <div className="flex flex-wrap items-center gap-2">
                 <LiveBadge live={live} />
                 <SessionBadge status={data.status} />
+                {data.delayMinutes > 0 && (
+                  <Badge tone="warning">{data.delayMinutes} min late</Badge>
+                )}
                 <span className="text-on-surface-variant text-xs">
                   {count('CHECKED_IN')} waiting · {count('BOOKED')} not arrived ·{' '}
                   {count('COMPLETED')} seen · about {data.averageMinutes} min each
@@ -214,6 +219,14 @@ function SessionDesk({ sessionId }: { sessionId: string }) {
                   <Monitor className="size-4" aria-hidden="true" />
                   Waiting-room screen
                 </Link>
+                {data.canManage && open && (
+                  <SessionActions
+                    session={{
+                      id: sessionId,
+                      booked: count('BOOKED') + count('CHECKED_IN') + count('SKIPPED'),
+                    }}
+                  />
+                )}
                 {data.worksAtDesk && open && (
                   <Button onClick={() => setAdding(true)}>Add patient</Button>
                 )}
