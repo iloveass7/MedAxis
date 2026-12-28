@@ -28,6 +28,23 @@ const compose = (name: string, ...paragraphs: string[]) =>
   [`Dear ${name},`, ...paragraphs, 'MedAxis'].join('\n\n');
 
 export const messages = {
+  reportReady: (name: string, branch: string, link: string): Message => ({
+    subject: 'A report is ready',
+    body: compose(
+      name,
+      `A report from ${branch} is ready. For your privacy, this email does not say what it is about.`,
+      `Sign in to read it: ${link}`,
+      'You can also collect a printed copy at the reception desk.',
+    ),
+  }),
+  reportReminder: (name: string, branch: string, link: string): Message => ({
+    subject: 'Reminder: a report is waiting for you',
+    body: compose(
+      name,
+      `A report from ${branch} has been ready for a week and has not been opened.`,
+      `Sign in to read it: ${link}`,
+    ),
+  }),
   bookingConfirmed: (name: string, visit: Visit): Message => ({
     subject: `Your serial is ${visit.serialNo} for ${visit.doctor}`,
     body: compose(

@@ -135,11 +135,12 @@ model Branch {
   latitude  Float
   longitude Float
 
-  staff     StaffProfile[]
-  sessions  Session[]
-  labOrders LabOrder[]
-  invoices  Invoice[]
-  auditLogs AuditLog[]
+  staff         StaffProfile[]
+  sessions      Session[]
+  labOrders     LabOrder[]
+  invoices      Invoice[]
+  auditLogs     AuditLog[]
+  notifications Notification[]
 
   @@map("branches")
 }
@@ -325,11 +326,12 @@ model LabTest {
 }
 
 model LabOrder {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  patientId String   @map("patient_id") @db.Uuid
-  branchId  String   @map("branch_id") @db.Uuid
-  createdBy String   @map("created_by") @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  idempotencyKey String   @unique @map("idempotency_key")
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  patientId      String   @map("patient_id") @db.Uuid
+  branchId       String   @map("branch_id") @db.Uuid
+  createdBy      String   @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   patient Patient        @relation(fields: [patientId], references: [id], onDelete: Restrict)
   branch  Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
@@ -476,6 +478,8 @@ model Notification {
   id        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   patientId String             @map("patient_id") @db.Uuid
   sessionId String?            @map("session_id") @db.Uuid
+  /// The branch that phones the patient when the email cannot be delivered.
+  branchId  String?            @map("branch_id") @db.Uuid
   dedupeKey String             @unique @map("dedupe_key")
   type      String
   recipient String?
@@ -494,7 +498,10 @@ model Notification {
   session Session? @relation(fields: [sessionId], references: [id], onDelete: Restrict)
   caller  User?    @relation(fields: [phonedBy], references: [id], onDelete: Restrict)
 
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
   @@index([status, sendAfter])
+  @@index([branchId])
   @@index([sessionId])
   @@index([patientId])
   @@map("notifications")

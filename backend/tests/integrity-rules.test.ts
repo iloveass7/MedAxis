@@ -140,6 +140,7 @@ describe('lab results', () => {
         patientId: patient.id,
         branchId,
         createdBy: enteredBy.id,
+        idempotencyKey: randomUUID(),
         items: {
           create: { test: { create: { name: randomUUID(), pricePaisa: 50000 } } },
         },

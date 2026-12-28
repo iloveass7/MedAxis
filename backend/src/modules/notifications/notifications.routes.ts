@@ -44,15 +44,15 @@ export function notificationRoutes(ctx: AppContext): Router {
     res.status(204).end();
   });
 
-  /** Patients whom an email about a changed session could not reach. */
+  /** Patients whom an email about a changed session or a report could not reach. */
   router.get('/to-phone', requireRole('RECEPTIONIST'), async (req, res) => {
     const rows = await db.notification.findMany({
       where: {
-        type: { in: ['SESSION_CANCELLED', 'SESSION_DELAYED'] },
+        type: { in: ['SESSION_CANCELLED', 'SESSION_DELAYED', 'REPORT_READY'] },
         status: { in: ['NO_EMAIL', 'FAILED'] },
         phonedAt: null,
         createdAt: { gt: new Date(Date.now() - PHONE_LIST_DAYS * DAY_MS) },
-        session: { branchId: actorOf(req).branch?.id ?? '' },
+        branchId: actorOf(req).branch?.id ?? '',
       },
       orderBy: { createdAt: 'asc' },
       include: {
@@ -60,7 +60,6 @@ export function notificationRoutes(ctx: AppContext): Router {
         session: {
           select: {
             startsAt: true,
-            delayMinutes: true,
             doctor: { select: { staff: { select: { name: true } } } },
           },
         },
@@ -72,8 +71,8 @@ export function notificationRoutes(ctx: AppContext): Router {
         type,
         status,
         patient,
-        doctor: session!.doctor.staff.name,
-        startsAt: session!.startsAt,
+        doctor: session?.doctor.staff.name ?? null,
+        startsAt: session?.startsAt ?? null,
       })),
     );
   });
@@ -88,7 +87,7 @@ export function notificationRoutes(ctx: AppContext): Router {
           id,
           phonedAt: null,
           status: { in: ['NO_EMAIL', 'FAILED'] },
-          session: { branchId },
+          branchId,
         },
         data: { phonedAt: new Date(), phonedBy: actor.userId },
       });
