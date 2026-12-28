@@ -7,7 +7,13 @@ import { ServerStatusBanner } from './components/ServerStatusBanner';
 import { AuditPage } from './features/admin/AuditPage';
 import { BranchesPage } from './features/admin/BranchesPage';
 import { EmailsPage } from './features/admin/EmailsPage';
+import { LabTestsPage } from './features/admin/LabTestsPage';
 import { StaffPage } from './features/admin/StaffPage';
+import {
+  ConfirmEmailPage,
+  ForgotPasswordPage,
+  SetPasswordPage,
+} from './features/auth/AccountLinkPages';
 import { LoginPage } from './features/auth/LoginPage';
 import { WelcomePage } from './features/auth/WelcomePage';
 import { FinanceReportPage } from './features/billing/FinanceReportPage';
@@ -22,6 +28,7 @@ import { BillsPage } from './features/patient/BillsPage';
 import { ProfilePage } from './features/patient/ProfilePage';
 import { DisplayPage } from './features/queue/DisplayPage';
 import { QueuePage } from './features/queue/QueuePage';
+import { LogsPage } from './features/logs/LogsPage';
 import { ReportPage } from './features/patient/ReportPage';
 import { ReportsPage } from './features/patient/ReportsPage';
 import { LabOrdersPage } from './features/lab/LabOrdersPage';
@@ -37,6 +44,9 @@ export function App() {
       <Routes>
         <Route index element={<LandingPage />} />
         <Route path="login" element={<LoginPage />} />
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="set-password" element={<SetPasswordPage />} />
+        <Route path="confirm-email" element={<ConfirmEmailPage />} />
         <Route path="display/:sessionId" element={<DisplayPage />} />
         <Route element={<PublicLayout />}>
           <Route path="doctors" element={<DoctorsPage />} />
@@ -59,7 +69,7 @@ export function App() {
               <Route path="phone-list" element={<PhoneListPage />} />
               <Route path="lab-orders" element={<LabOrdersPage />} />
             </Route>
-            <Route element={<RequireAccess roles={['PATIENT', 'RECEPTIONIST']} />}>
+            <Route element={<RequireAccess roles={['PATIENT', 'RECEPTIONIST', 'DOCTOR']} />}>
               <Route path="reports/:id" element={<ReportPage />} />
             </Route>
             <Route element={<RequireAccess roles={['LAB_TECHNICIAN', 'PATHOLOGIST']} />}>
@@ -71,10 +81,20 @@ export function App() {
             <Route element={<RequireAccess roles={['FINANCE', 'ADMIN']} />}>
               <Route path="collection" element={<FinanceReportPage />} />
             </Route>
+            <Route
+              element={
+                <RequireAccess
+                  roles={['DOCTOR', 'RECEPTIONIST', 'LAB_TECHNICIAN', 'PATHOLOGIST', 'FINANCE']}
+                />
+              }
+            >
+              <Route path="logs" element={<LogsPage />} />
+            </Route>
             <Route path="admin" element={<RequireAccess roles={['ADMIN']} />}>
               <Route path="dashboard" element={<DashboardPage />} />
               <Route path="staff" element={<StaffPage />} />
               <Route path="branches" element={<BranchesPage />} />
+              <Route path="lab-tests" element={<LabTestsPage />} />
               <Route path="emails" element={<EmailsPage />} />
               <Route path="audit" element={<AuditPage />} />
             </Route>

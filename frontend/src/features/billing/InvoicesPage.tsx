@@ -17,6 +17,7 @@ import { useUser } from '../../lib/auth';
 import { formatDateTime, formatMoney } from '../../lib/format';
 import { LIVE_BACKUP_MS } from '../../lib/live';
 import type { InvoiceSummary, Page } from '../../lib/types';
+import { LogsLink } from '../logs/LogsLink';
 import { InvoiceBadge } from './InvoiceBadge';
 import { InvoiceModal } from './InvoiceModal';
 
@@ -41,7 +42,9 @@ export function InvoicesPage() {
 
   return (
     <>
-      <PageHeader title="Invoices" eyebrow={user.branch?.name ?? 'All branches'} />
+      <PageHeader title="Invoices" eyebrow={user.branch?.name ?? 'All branches'}>
+        {user.role !== 'ADMIN' && <LogsLink />}
+      </PageHeader>
       <Card>
         <div className="mb-4 grid gap-4 sm:grid-cols-[1fr_14rem]">
           <Input

@@ -37,3 +37,12 @@ it('ends the session when the refresh is refused', async () => {
   await expect(apiGet('/a')).rejects.toBeInstanceOf(ApiError);
   expect(onEnd).toHaveBeenCalledOnce();
 });
+
+it('accepts a success without a body, but not a proxy page', async () => {
+  fetchMock.mockResolvedValueOnce(new Response(null, { status: 201 }));
+  await expect(apiPost('/a')).resolves.toBeUndefined();
+  fetchMock.mockResolvedValueOnce(
+    new Response('<html></html>', { headers: { 'Content-Type': 'text/html' } }),
+  );
+  await expect(apiPost('/a')).rejects.toBeInstanceOf(ApiError);
+});

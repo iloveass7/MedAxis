@@ -5,6 +5,7 @@ import {
   ChartColumn,
   FileText,
   FlaskConical,
+  History,
   LayoutDashboard,
   ListOrdered,
   LogOut,
@@ -24,6 +25,7 @@ import { NavLink, Outlet } from 'react-router';
 import { useAuth, useUser } from '../lib/auth';
 import { roleNames, type Role } from '../lib/types';
 import { Brand } from './Brand';
+import { ConfirmEmailBanner } from './ConfirmEmailBanner';
 
 interface NavItem {
   to: string;
@@ -59,6 +61,13 @@ export const navItems: NavItem[] = [
     roles: ['RECEPTIONIST', 'FINANCE', 'ADMIN'],
   },
   { to: '/collection', label: 'Collection report', icon: ChartColumn, roles: ['FINANCE', 'ADMIN'] },
+  {
+    to: '/logs',
+    label: 'Department log',
+    icon: History,
+    roles: ['DOCTOR', 'RECEPTIONIST', 'LAB_TECHNICIAN', 'PATHOLOGIST', 'FINANCE'],
+  },
+  { to: '/admin/lab-tests', label: 'Lab tests', icon: FlaskConical, roles: ['ADMIN'] },
   { to: '/admin/emails', label: 'Sent emails', icon: Mail, roles: ['ADMIN'] },
   { to: '/admin/audit', label: 'Audit log', icon: ScrollText, roles: ['ADMIN'] },
 ];
@@ -67,13 +76,14 @@ export const homePath = (role: Role) =>
   navItems.find((item) => item.roles.includes(role))?.to ?? '/welcome';
 
 const roleColors: Record<Role, string> = {
-  PATIENT: 'bg-role-patient',
-  DOCTOR: 'bg-role-doctor',
-  RECEPTIONIST: 'bg-role-reception',
-  LAB_TECHNICIAN: 'bg-role-lab',
-  PATHOLOGIST: 'bg-role-approver',
-  FINANCE: 'bg-role-finance',
-  ADMIN: 'bg-role-admin',
+  PATIENT: 'bg-role-patient text-white',
+  // White on this teal is too faint to read.
+  DOCTOR: 'bg-role-doctor text-on-surface',
+  RECEPTIONIST: 'bg-role-reception text-white',
+  LAB_TECHNICIAN: 'bg-role-lab text-white',
+  PATHOLOGIST: 'bg-role-approver text-white',
+  FINANCE: 'bg-role-finance text-white',
+  ADMIN: 'bg-role-admin text-white',
 };
 
 export function AppShell() {
@@ -141,7 +151,7 @@ export function AppShell() {
           <div className="min-w-0">
             <p className="truncate text-xs font-semibold">{user.name}</p>
             <span
-              className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold text-white ${roleColors[user.role]}`}
+              className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${roleColors[user.role]}`}
             >
               {roleNames[user.role]}
             </span>
@@ -159,6 +169,7 @@ export function AppShell() {
       </aside>
 
       <main id="content" className="min-w-0 flex-1 p-4 sm:p-7">
+        <ConfirmEmailBanner />
         <Outlet />
       </main>
     </div>
