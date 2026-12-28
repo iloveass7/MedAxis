@@ -6,6 +6,8 @@ erDiagram
   USER ||--o| STAFF_PROFILE : has
   USER ||--o| PATIENT : "may own"
   USER ||--o{ REFRESH_TOKEN : has
+  USER ||--o{ ACCOUNT_TOKEN : has
+  USER |o--o{ NOTIFICATION : receives
   BRANCH ||--o{ STAFF_PROFILE : employs
   DEPARTMENT |o--o{ STAFF_PROFILE : groups
   STAFF_PROFILE ||--o| DOCTOR : "is"
@@ -29,7 +31,7 @@ erDiagram
   INVOICE ||--|{ INVOICE_ITEM : lists
   INVOICE ||--o{ PAYMENT : settles
   USER ||--o{ AUDIT_LOG : acts
-  PATIENT ||--o{ NOTIFICATION : receives
+  PATIENT |o--o{ NOTIFICATION : receives
   SESSION |o--o{ NOTIFICATION : triggers
 
   USER {
@@ -38,6 +40,7 @@ erDiagram
     string password_hash
     string role
     string status "PENDING ACTIVE REJECTED SUSPENDED"
+    timestamptz email_confirmed_at
   }
   STAFF_PROFILE {
     uuid id PK
@@ -161,6 +164,7 @@ erDiagram
     uuid item_id FK
     int version
     jsonb values
+    jsonb fields "units and ranges when entered"
     uuid entered_by FK
     uuid approved_by FK "nullable"
     timestamptz approved_at
@@ -199,6 +203,14 @@ erDiagram
     string idempotency_key UK
     uuid recorded_by FK
   }
+  ACCOUNT_TOKEN {
+    uuid id PK
+    uuid user_id FK
+    string purpose "SET_PASSWORD CONFIRM_EMAIL"
+    string token_hash UK
+    timestamptz expires_at
+    timestamptz used_at
+  }
   REFRESH_TOKEN {
     uuid id PK
     string token_hash UK
@@ -207,7 +219,8 @@ erDiagram
   }
   NOTIFICATION {
     uuid id PK
-    uuid patient_id FK
+    uuid patient_id FK "patient or user, never both"
+    uuid user_id FK
     uuid session_id FK "nullable"
     uuid branch_id FK "nullable"
     string dedupe_key UK
