@@ -15,8 +15,8 @@ A platform for a multi-branch healthcare and diagnostic business. Patients know 
 ## Structure
 
 ```
-apps/api   Express API, Prisma schema and migrations
-apps/web   React app
+backend    Express API, Prisma schema and migrations
+frontend   React app
 design     Stitch designs the screens are built from
 docs       Planning documents
 ```
@@ -27,7 +27,7 @@ You need Node.js 22.12 or newer and PostgreSQL 15 or newer.
 
 1. Create two empty databases, `medaxis` and `medaxis_test`.
 2. Install the packages: `npm install`
-3. Copy `apps/api/.env.example` to `apps/api/.env` and fill in the database addresses.
+3. Copy `backend/.env.example` to `backend/.env` and fill in the database addresses.
 4. Create the tables: `npm run db:migrate`
 5. Start both apps: `npm run dev`
 
@@ -47,8 +47,8 @@ The API tests refuse to run on a database whose name does not end in `_test`.
 
 ## Deployment
 
-- **Database:** Neon. Use the pooled address for `DATABASE_URL` and the direct one for `DIRECT_DATABASE_URL`.
+- **Database:** Neon, which is hosted PostgreSQL. Use the pooled address for `DATABASE_URL` and the direct one for `DIRECT_DATABASE_URL`.
 - **API:** Render, from `render.yaml`. Migrations run before the server starts.
-- **Web:** Vercel, with `apps/web` as the root directory.
+- **Web:** Vercel, with `frontend` as the root directory.
 
 Both hosts deploy `main`. The free API host sleeps when idle, so the first visit can take up to a minute. The web app shows a message while it waits.

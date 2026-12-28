@@ -5,9 +5,9 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: npm ci --include=dev && npm run build -w @medaxis/api
+    buildCommand: npm ci --include=dev && npm run build -w @medaxis/backend
     # The free plan has no separate release step, so migrations run just before the server starts.
-    startCommand: npm run start:prod -w @medaxis/api
+    startCommand: npm run start:prod -w @medaxis/backend
     healthCheckPath: /api/health
     autoDeployTrigger: checksPass
     envVars:

@@ -16,7 +16,7 @@
 | Tests | Vitest + Supertest on a real Postgres | Concurrency cannot be tested with mocks | Slower |
 | API docs | OpenAPI / Swagger UI | Required by the brief | Must be kept current |
 | CI/CD | GitHub Actions | Lint, type check, test, build, then deploy from main | - |
-| Hosting | Vercel (web), Render (API), Neon (database) | Free tiers | API may sleep when idle, delaying jobs |
+| Hosting | Vercel (web), Render (API), Neon (managed PostgreSQL) | Free tiers | API may sleep when idle, delaying jobs |
 
 ## Architecture
 ```mermaid
@@ -31,9 +31,9 @@ The job runner lives in the API process for now.
 
 ## Folder structure (one repository)
 ```
-apps/web/src/{features,components,lib}
-apps/api/src/modules/{auth,staff,doctors,booking,queue,lab,billing,reviews,reports,notifications,audit}
-apps/api/prisma/
+frontend/src/{features,components,lib}
+backend/src/modules/{auth,staff,doctors,booking,queue,lab,billing,reviews,reports,notifications,audit}
+backend/prisma/
 docs/
 .github/workflows/
 ```
