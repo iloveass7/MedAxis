@@ -31,7 +31,7 @@ Related: [Tech stack](TECH_STACK.md) · [Database](DATABASE.md) · [Workflows an
 | Finance staff | Invoices, payments, refunds, financial log and reports |
 | Admin | Approve staff, manage branches, see all dashboards and the audit log |
 
-- **Department head** is a permission on a staff account, not a role. Each non-doctor department (reception, lab, finance) has one, who coordinates staff and can apply large discounts. Only finance staff or an admin can issue refunds.
+- **Department head** is a permission on a staff account, not a role. Each non-doctor department (reception, lab, finance) has one per branch, who coordinates staff and can apply large discounts. Only finance staff or an admin can issue refunds.
 - Patients sign up directly. **Every other account stays inactive until an admin approves it.**
 - Doctors give a BMDC registration number and certificate. Technical staff give a certificate. An admin checks these by hand.
 

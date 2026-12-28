@@ -27,11 +27,25 @@ You need Node.js 22.12 or newer and PostgreSQL 15 or newer.
 
 1. Create two empty databases, `medaxis` and `medaxis_test`.
 2. Install the packages: `npm install`
-3. Copy `backend/.env.example` to `backend/.env` and fill in the database addresses.
+3. Copy `backend/.env.example` to `backend/.env`, then fill in the database addresses and `JWT_SECRET`.
 4. Create the tables: `npm run db:migrate`
 5. Start both apps: `npm run dev`
 
 The web app runs at http://localhost:5173 and the API at http://localhost:4000.
+
+## Demo accounts
+
+Set `DEMO_DATA=true` in `backend/.env` to create fictional people when the API starts. Every account uses the password `MedAxis-demo-2026`.
+
+| Role | Email |
+|---|---|
+| Admin | `admin@medaxis.example` |
+| Doctor | `nusrat@medaxis.example` |
+| Receptionist | `reception@medaxis.example` |
+| Lab technician | `lab@medaxis.example` |
+| Pathologist | `pathologist@medaxis.example` |
+| Finance | `finance@medaxis.example` |
+| Patient | `patient@medaxis.example` |
 
 ## Checks
 
