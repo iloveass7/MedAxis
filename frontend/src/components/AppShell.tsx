@@ -116,7 +116,7 @@ export function AppShell() {
 
       <aside
         id="navigation"
-        className={`print:hidden border-surface-lowest/90 bg-surface/95 z-20 flex-col justify-between border p-5 shadow-lg backdrop-blur-xl lg:sticky lg:top-4 lg:m-4 lg:mr-0 lg:flex lg:h-[calc(100dvh-2rem)] lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:rounded-2xl lg:bg-surface/80 ${
+        className={`print:hidden border-surface-lowest/90 bg-surface/95 z-20 flex-col justify-between border p-5 shadow-lg backdrop-blur-xl lg:sticky lg:top-4 lg:m-4 lg:mr-0 lg:flex lg:h-[calc(100dvh-2rem)] lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:rounded-2xl lg:bg-surface/25 lg:backdrop-blur-none ${
           open ? 'fixed inset-x-0 top-16 bottom-0 flex overflow-y-auto' : 'hidden'
         }`}
       >
