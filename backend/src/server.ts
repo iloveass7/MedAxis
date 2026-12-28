@@ -4,11 +4,12 @@ import { loadEnv } from './config/env.js';
 import type { AppContext } from './lib/context.js';
 import { DAY_MS } from './lib/dhaka-time.js';
 import { createLogger } from './lib/logger.js';
-import { createDatabase } from './lib/prisma.js';
+import { assertUtc, createDatabase } from './lib/prisma.js';
 import { noRealtime, startRealtime } from './lib/realtime.js';
 import { createMailer } from './modules/notifications/mailer.js';
 import { noOutbox, startOutbox } from './modules/notifications/outbox.js';
 import { seedActivity } from './seed/demo-activity.js';
+import { seedHistory } from './seed/demo-history.js';
 import { seedDemo } from './seed/demo.js';
 
 const env = loadEnv();
@@ -28,12 +29,17 @@ const server = createServer(createApp(ctx));
 // Attached last, because Socket.IO must handle its own requests before Express sees them.
 ctx.realtime = startRealtime(server, db, env);
 
+await assertUtc(db);
+
 if (env.DEMO_DATA) {
   await seedDemo(ctx);
-  await seedActivity(ctx).catch((error: unknown) => {
-    // Missing examples should not keep the site from starting.
-    logger.error({ err: error }, 'Demo activity failed');
-  });
+  // Activity first: it checks that nothing has been booked yet.
+  await seedActivity(ctx)
+    .then(() => seedHistory(ctx))
+    .catch((error: unknown) => {
+      // Missing examples should not keep the site from starting.
+      logger.error({ err: error }, 'Demo activity failed');
+    });
   // Keeps a demo site that runs for days supplied with new sessions.
   setInterval(() => {
     seedDemo(ctx).catch((error: unknown) => logger.error({ err: error }, 'Demo data failed'));

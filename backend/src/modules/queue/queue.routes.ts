@@ -145,13 +145,14 @@ export function appointmentRoutes(ctx: AppContext): Router {
       where: { patientId: actorOf(req).patientId! },
       orderBy: { session: { startsAt: 'desc' } },
       take: 50,
-      include: { session: { include: sessionSummary } },
+      include: { session: { include: sessionSummary }, review: { select: { rating: true } } },
     });
     res.json(
-      appointments.map(({ id, serialNo, status, session }) => ({
+      appointments.map(({ id, serialNo, status, session, review }) => ({
         id,
         serialNo,
         status,
+        rating: review?.rating ?? null,
         session: {
           id: session.id,
           startsAt: session.startsAt,
