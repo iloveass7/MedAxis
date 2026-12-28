@@ -57,7 +57,7 @@ Set `DEMO_DATA=true` in `backend/.env` to create fictional people when the API s
 | `npm run format:check` | Formatting                                                    |
 | `npm run build`        | Production build                                              |
 
-The API tests refuse to run on a database whose name does not end in `_test`.
+The API tests empty their database at the start of every run. They refuse to use one whose name does not end in `_test`.
 
 ## Deployment
 
