@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useDeferredValue, useState } from 'react';
-import { Button, Empty, ErrorNote, Input, Modal } from '../../components/ui';
+import { Link } from 'react-router';
+import { Button, buttonClass, Empty, ErrorNote, Input, Modal } from '../../components/ui';
 import { ApiError, apiGet, apiPost } from '../../lib/api';
 import { formatFullDate, formatSerial } from '../../lib/format';
 import type { BasicPatient } from '../../lib/types';
@@ -132,7 +133,7 @@ export function AddPatientModal({
   onClose: () => void;
 }) {
   const [idempotencyKey] = useState(() => crypto.randomUUID());
-  const [booked, setBooked] = useState<{ serialNo: number; name: string } | null>(null);
+  const [booked, setBooked] = useState<{ serialNo: number; patient: BasicPatient } | null>(null);
   const book = useAction(
     async (patient: BasicPatient) => {
       const { serialNo } = await apiPost<{ serialNo: number }>(
@@ -140,7 +141,7 @@ export function AddPatientModal({
         { patientId: patient.id },
         idempotencyKey,
       );
-      return { serialNo, name: patient.name };
+      return { serialNo, patient };
     },
     { onSuccess: setBooked },
   );
@@ -148,13 +149,19 @@ export function AddPatientModal({
     <Modal title={title} onClose={onClose}>
       {booked ? (
         <div className="text-center">
-          <p className="text-on-surface-variant">{booked.name} has serial</p>
+          <p className="text-on-surface-variant">{booked.patient.name} has serial</p>
           <p className="font-display text-primary my-2 text-6xl font-bold tabular-nums">
             {formatSerial(booked.serialNo)}
           </p>
-          <Button className="mt-3" onClick={onClose}>
-            Done
-          </Button>
+          <div className="mt-4 flex justify-center gap-2">
+            <Link
+              to={`/invoices?search=${booked.patient.patientCode}`}
+              className={buttonClass('secondary')}
+            >
+              Take payment
+            </Link>
+            <Button onClick={onClose}>Done</Button>
+          </div>
         </div>
       ) : (
         <PatientPicker

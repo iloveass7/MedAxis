@@ -10,11 +10,14 @@ import { EmailsPage } from './features/admin/EmailsPage';
 import { StaffPage } from './features/admin/StaffPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { WelcomePage } from './features/auth/WelcomePage';
+import { FinanceReportPage } from './features/billing/FinanceReportPage';
+import { InvoicesPage } from './features/billing/InvoicesPage';
 import { AppointmentsPage } from './features/booking/AppointmentsPage';
 import { DoctorsPage } from './features/booking/DoctorsPage';
 import { LiveQueuePage } from './features/booking/LiveQueuePage';
 import { LandingPage } from './features/landing/LandingPage';
 import { NotFoundPage } from './features/landing/NotFoundPage';
+import { BillsPage } from './features/patient/BillsPage';
 import { ProfilePage } from './features/patient/ProfilePage';
 import { DisplayPage } from './features/queue/DisplayPage';
 import { QueuePage } from './features/queue/QueuePage';
@@ -42,6 +45,7 @@ export function App() {
             <Route path="welcome" element={<WelcomePage />} />
             <Route element={<RequireAccess roles={['PATIENT']} />}>
               <Route path="profile" element={<ProfilePage />} />
+              <Route path="bills" element={<BillsPage />} />
               <Route path="reports" element={<ReportsPage />} />
               <Route path="appointments" element={<AppointmentsPage />} />
               <Route path="appointments/:id" element={<LiveQueuePage />} />
@@ -59,6 +63,12 @@ export function App() {
             </Route>
             <Route element={<RequireAccess roles={['LAB_TECHNICIAN', 'PATHOLOGIST']} />}>
               <Route path="lab" element={<LabPage />} />
+            </Route>
+            <Route element={<RequireAccess roles={['RECEPTIONIST', 'FINANCE', 'ADMIN']} />}>
+              <Route path="invoices" element={<InvoicesPage />} />
+            </Route>
+            <Route element={<RequireAccess roles={['FINANCE', 'ADMIN']} />}>
+              <Route path="collection" element={<FinanceReportPage />} />
             </Route>
             <Route path="admin" element={<RequireAccess roles={['ADMIN']} />}>
               <Route path="staff" element={<StaffPage />} />

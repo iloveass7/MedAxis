@@ -318,3 +318,43 @@ export interface Report {
   correctionReason: string | null;
   rows: ResultRow[];
 }
+
+export interface InvoiceSummary {
+  id: string;
+  number: string;
+  status: 'OPEN' | 'VOID';
+  createdAt: string;
+  branch: { name: string };
+  patient: { name: string; patientCode: string; phone: string };
+  grossPaisa: number;
+  totalPaisa: number;
+  paidPaisa: number;
+  duePaisa: number;
+  refundDuePaisa: number;
+}
+
+export interface InvoiceDetail extends InvoiceSummary {
+  discountPaisa: number;
+  staffDiscountLimitPaisa: number;
+  items: { id: string; description: string; amountPaisa: number }[];
+  payments: {
+    id: string;
+    type: 'PAYMENT' | 'REFUND';
+    amountPaisa: number;
+    reason: string | null;
+    createdAt: string;
+    recordedBy: string | null;
+  }[];
+}
+
+export interface FinanceReport {
+  outstandingPaisa: number;
+  refundsDuePaisa: number;
+  days: {
+    day: string;
+    branch: string;
+    collectedPaisa: number;
+    refundedPaisa: number;
+    payments: number;
+  }[];
+}
