@@ -1,0 +1,487 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit &amp; System Logs — MedAxis</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas-bg': '#CFD8EC',
+        'canvas-orb-primary': '#2B4C9B',
+        'canvas-orb-secondary': '#8CA6E8',
+        'sidebar-bg': '#F4F7FD',
+        'sidebar-surface': '#E4ECFA',
+        'sidebar-text': '#181E2E',
+        'sidebar-muted': '#55607A',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'role-patient': '#2554C7',
+        'on-role-patient': '#FFFFFF',
+        'role-patient-bg': '#EFF6FF',
+        'role-doctor': '#0D9488',
+        'on-role-doctor': '#1D1D1D',
+        'role-doctor-bg': '#F0FDFA',
+        'role-reception': '#4F46E5',
+        'on-role-reception': '#FFFFFF',
+        'role-reception-bg': '#EEF2FF',
+        'role-lab': '#B45309',
+        'on-role-lab': '#FFFFFF',
+        'role-lab-bg': '#FFFBEB',
+        'role-approver': '#BE123C',
+        'on-role-approver': '#FFFFFF',
+        'role-approver-bg': '#FFF1F2',
+        'role-finance': '#0369A1',
+        'on-role-finance': '#FFFFFF',
+        'role-finance-bg': '#F0F9FF',
+        'role-admin': '#1C212E',
+        'on-role-admin': '#FFFFFF',
+        'role-admin-bg': '#E2E8F0',
+        'light-primary': '#2554C7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E429F',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#55607A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E4ECFA',
+        'light-on-secondary-container': '#181E2E',
+        'light-tertiary': '#1C212E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E2E8F0',
+        'light-on-tertiary-container': '#1C212E',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#CFD8EC',
+        'light-on-background': '#181E2E',
+        'light-surface': '#F8FAFF',
+        'light-surface-dim': '#D5DDF0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5FC',
+        'light-surface-container': '#E8EEF9',
+        'light-surface-container-high': '#DFE7F6',
+        'light-surface-container-highest': '#D6E0F2',
+        'light-on-surface': '#181E2E',
+        'light-surface-variant': '#E1E7F5',
+        'light-on-surface-variant': '#47516B',
+        'light-outline': '#757F99',
+        'light-outline-variant': '#C7D1E6',
+        'light-inverse-surface': '#1C212E',
+        'light-inverse-on-surface': '#F8FAFF',
+        'light-inverse-primary': '#B4C7FF',
+        'dark-primary': '#BAC3FF',
+        'dark-on-primary': '#00218D',
+        'dark-primary-container': '#2D46B9',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#BCC4F7',
+        'dark-on-secondary': '#252D57',
+        'dark-secondary-container': '#3E4672',
+        'dark-on-secondary-container': '#DEE1FF',
+        'dark-tertiary': '#FFB694',
+        'dark-on-tertiary': '#571F00',
+        'dark-tertiary-container': '#8E3700',
+        'dark-on-tertiary-container': '#FFDBCC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12131A',
+        'dark-on-background': '#E3E1EB',
+        'dark-surface': '#12131A',
+        'dark-surface-dim': '#12131A',
+        'dark-surface-bright': '#383940',
+        'dark-surface-container-lowest': '#0D0E15',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#292931',
+        'dark-surface-container-highest': '#34343C',
+        'dark-on-surface': '#E3E1EB',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C5C5D6',
+        'dark-outline': '#8F909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#E3E1EB',
+        'dark-inverse-on-surface': '#2F3037',
+        'dark-inverse-primary': '#3B53C6',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-canvas-bg text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Atmospheric Background Clouds -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
+      <div class="absolute -top-24 left-1/4 w-[34rem] h-[34rem] rounded-full bg-canvas-orb-secondary/55 blur-3xl"></div>
+      <div class="absolute top-1/3 -right-24 w-[30rem] h-[30rem] rounded-full bg-canvas-orb-primary/25 blur-3xl"></div>
+      <div class="absolute -bottom-24 left-1/3 w-[36rem] h-[36rem] rounded-full bg-canvas-orb-secondary/60 blur-3xl"></div>
+    </div>
+
+    <!-- Floating Frosted-Glass Left Sidebar Navigation -->
+    <aside class="m-4 mr-0 w-64 shrink-0 min-h-[calc(1024px-2rem)] rounded-2xl bg-sidebar-bg/80 backdrop-blur-xl border border-light-surface-container-lowest/90 shadow-lg text-sidebar-text flex flex-col justify-between p-5 relative z-10" data-stitch-vh="min-h-[calc(1024px-2rem)]===min-h-[calc(100vh-2rem)]">
+      <div class="flex flex-col gap-6">
+        <a href="../landing/Landing.html" class="flex items-center gap-3 px-2">
+          <div class="w-9 h-9 rounded-xl bg-light-primary flex items-center justify-center text-light-on-primary shadow-sm">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_hospital</span>
+          </div>
+          <div>
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-sidebar-text block">MedAxis</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sidebar-muted block">All Branches · BDT</span>
+          </div>
+        </a>
+
+        <nav class="flex flex-col gap-1.5" aria-label="Workspace navigation">
+          <a href="../patient-portal/PatientPortal.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_search</span>
+              <span data-design-text-token="label-md">Patient Portal</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-patient"></span>
+          </a>
+          <a href="../patient-doctors/PatientDoctors.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">medical_services</span>
+              <span data-design-text-token="label-md">Doctors (Patient)</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-patient"></span>
+          </a>
+          <a href="../live-queue/LiveQueue.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">queue</span>
+              <span data-design-text-token="label-md">Live Queue</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-patient"></span>
+          </a>
+          <a href="../doctor-console/DoctorConsole.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">stethoscope</span>
+              <span data-design-text-token="label-md">Doctor Console</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-doctor"></span>
+          </a>
+          <a href="../reception-desk/ReceptionDesk.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">support_agent</span>
+              <span data-design-text-token="label-md">Reception Desk</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-reception"></span>
+          </a>
+          <a href="../lab-workflow/LabWorkflow.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">biotech</span>
+              <span data-design-text-token="label-md">Lab &amp; Pathology</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-lab"></span>
+          </a>
+          <a href="../finance-billing/FinanceBilling.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+              <span data-design-text-token="label-md">Finance &amp; Billing</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-finance"></span>
+          </a>
+          <a href="../admin-dashboard/AdminDashboard.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+              <span data-design-text-token="label-md">Admin &amp; Audit</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-admin"></span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-light-outline-variant/50 flex flex-col gap-3">
+        <div class="p-3 rounded-xl bg-light-surface-container-lowest/90 border border-light-outline-variant/40 flex items-center justify-between gap-2">
+          <div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-sidebar-text block">Tariq Mahmud</span>
+            <span data-design-text-token="label-sm" class="inline-block mt-1 px-2 py-0.5 rounded-full bg-role-admin text-on-role-admin font-label text-label-sm">Admin</span>
+          </div>
+          <a href="../login/Login.html" aria-label="Sign out" class="text-sidebar-muted hover:text-sidebar-text p-1.5 rounded-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-7 relative z-10 flex flex-col gap-6 max-w-6xl">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-role-admin-bg text-role-admin font-label text-label-sm mb-2">
+            <span class="w-2 h-2 rounded-full bg-role-admin"></span>
+            Immutable Append-Only Log · Asia/Dhaka
+          </span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Audit &amp; System Activity Logs</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="../admin-dashboard/AdminDashboard.html" class="px-4 py-2.5 rounded-xl bg-light-surface-container-lowest/90 border border-light-outline-variant/60 text-light-on-surface font-label text-label-md hover:bg-light-surface-container-lowest">
+            <span data-design-text-token="label-md">Back to Admin Overview</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Filter Bar: Search, Branch & Role Pills -->
+      <section class="bg-light-surface-container-lowest/90 backdrop-blur-md rounded-2xl p-5 border border-light-outline-variant/50 shadow-sm flex flex-col gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+          <label class="flex flex-col gap-1.5 md:col-span-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Search Entity, Actor or Event</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-light-on-surface-variant text-title-md">search</span>
+              <input id="log-search" type="search" oninput="filterLogs()" placeholder="SER-20419, LAB-8832, Dr. Nusrat..." class="w-full pl-10 pr-3.5 py-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+            </div>
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Branch</span>
+            <select id="log-branch" onchange="filterLogs()" class="w-full px-3.5 py-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+              <option value="all">All Branches</option>
+              <option value="Dhanmondi">Dhanmondi Main</option>
+              <option value="Gulshan">Gulshan Branch</option>
+              <option value="Uttara">Uttara Branch</option>
+            </select>
+          </label>
+          <div class="flex items-center justify-between p-2.5 rounded-lg bg-light-surface-container-low">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Events Today</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">1,428</span>
+          </div>
+        </div>
+
+        <!-- Role Filter Chips -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-light-outline-variant/40" role="group" aria-label="Filter logs by role">
+          <button type="button" onclick="setRoleFilter(&#39;all&#39;, this)" class="role-chip px-3 py-1.5 rounded-full bg-light-tertiary text-light-on-tertiary font-label text-label-sm">
+            <span data-design-text-token="label-sm">All Roles</span>
+          </button>
+          <button type="button" onclick="setRoleFilter(&#39;patient&#39;, this)" class="role-chip px-3 py-1.5 rounded-full bg-role-patient-bg text-role-patient font-label text-label-sm">
+            <span data-design-text-token="label-sm">Patient</span>
+          </button>
+          <button type="button" onclick="setRoleFilter(&#39;doctor&#39;, this)" class="role-chip px-3 py-1.5 rounded-full bg-role-doctor-bg text-teal-700 font-label text-label-sm">
+            <span data-design-text-token="label-sm">Doctor</span>
+          </button>
+          <button type="button" onclick="setRoleFilter(&#39;reception&#39;, this)" class="role-chip px-3 py-1.5 rounded-full bg-role-reception-bg text-role-reception font-label text-label-sm">
+            <span data-design-text-token="label-sm">Reception</span>
+          </button>
+          <button type="button" onclick="setRoleFilter(&#39;lab&#39;, this)" class="role-chip px-3 py-1.5 rounded-full bg-role-lab-bg text-role-lab font-label text-label-sm">
+            <span data-design-text-token="label-sm">Lab Tech</span>
+          </button>
+          <button type="button" onclick="setRoleFilter(&#39;approver&#39;, this)" class="role-chip px-3 py-1.5 rounded-full bg-role-approver-bg text-role-approver font-label text-label-sm">
+            <span data-design-text-token="label-sm">Pathologist</span>
+          </button>
+          <button type="button" onclick="setRoleFilter(&#39;finance&#39;, this)" class="role-chip px-3 py-1.5 rounded-full bg-role-finance-bg text-role-finance font-label text-label-sm">
+            <span data-design-text-token="label-sm">Finance</span>
+          </button>
+          <button type="button" onclick="setRoleFilter(&#39;admin&#39;, this)" class="role-chip px-3 py-1.5 rounded-full bg-role-admin-bg text-role-admin font-label text-label-sm">
+            <span data-design-text-token="label-sm">Admin</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Immutable Audit Table -->
+      <section class="bg-light-surface-container-lowest/95 backdrop-blur-md rounded-2xl border border-light-outline-variant/50 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-low border-b border-light-outline-variant/60">
+              <tr>
+                <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Timestamp (BDT)</th>
+                <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Actor &amp; Role</th>
+                <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Action</th>
+                <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Entity</th>
+                <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Branch</th>
+                <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Trace</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody" class="divide-y divide-light-outline-variant/40">
+              <tr data-role="approver" data-branch="Dhanmondi" onclick="inspectLog(&#39;LOG-9841&#39;, &#39;Dr. Tasnim Ara&#39;, &#39;Pathologist&#39;, &#39;LAB_RESULT_APPROVED&#39;, &#39;LAB-8832 (CBC)&#39;, &#39;Dhanmondi&#39;, &#39;status: VERIFIED -&gt; APPROVED | sha256: 8f3c...91a2&#39;)" class="cursor-pointer hover:bg-light-surface-container-low/70 transition-colors duration-state-change">
+                <td class="px-4 py-3 font-mono text-mono-sm tabular-nums text-light-on-surface-variant">17:44:12</td>
+                <td class="px-4 py-3">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface block">Dr. Tasnim Ara</span>
+                  <span data-design-text-token="label-sm" class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-role-approver text-on-role-approver font-label text-label-sm">Pathologist</span>
+                </td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface">LAB_RESULT_APPROVED</td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-primary">LAB-8832</td>
+                <td class="px-4 py-3 font-body text-body-sm text-light-on-surface">Dhanmondi</td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant">8f3c...91a2</td>
+              </tr>
+
+              <tr data-role="doctor" data-branch="Dhanmondi" onclick="inspectLog(&#39;LOG-9840&#39;, &#39;Dr. Nusrat Jahan&#39;, &#39;Doctor&#39;, &#39;SERIAL_CALLED&#39;, &#39;SER-20419 (#04)&#39;, &#39;Dhanmondi&#39;, &#39;queue_state: CHECKED_IN -&gt; IN_CONSULTATION | room: 204&#39;)" class="cursor-pointer hover:bg-light-surface-container-low/70 transition-colors duration-state-change">
+                <td class="px-4 py-3 font-mono text-mono-sm tabular-nums text-light-on-surface-variant">17:42:05</td>
+                <td class="px-4 py-3">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface block">Dr. Nusrat Jahan</span>
+                  <span data-design-text-token="label-sm" class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-role-doctor text-on-role-doctor font-label text-label-sm">Doctor</span>
+                </td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface">SERIAL_CALLED</td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-primary">SER-20419 (#04)</td>
+                <td class="px-4 py-3 font-body text-body-sm text-light-on-surface">Dhanmondi</td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant">4a19...c04e</td>
+              </tr>
+
+              <tr data-role="finance" data-branch="Gulshan" onclick="inspectLog(&#39;LOG-9839&#39;, &#39;Nafisa Chowdhury&#39;, &#39;Finance&#39;, &#39;PAYMENT_RECORDED&#39;, &#39;INV-9021 (৳1,850)&#39;, &#39;Gulshan&#39;, &#39;ledger_type: CREDIT | method: bKash | due_remaining: ৳0&#39;)" class="cursor-pointer hover:bg-light-surface-container-low/70 transition-colors duration-state-change">
+                <td class="px-4 py-3 font-mono text-mono-sm tabular-nums text-light-on-surface-variant">17:38:49</td>
+                <td class="px-4 py-3">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface block">Nafisa Chowdhury</span>
+                  <span data-design-text-token="label-sm" class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-role-finance text-on-role-finance font-label text-label-sm">Finance</span>
+                </td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface">PAYMENT_RECORDED</td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-primary">INV-9021 (৳1,850)</td>
+                <td class="px-4 py-3 font-body text-body-sm text-light-on-surface">Gulshan</td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant">7d22...e11b</td>
+              </tr>
+
+              <tr data-role="reception" data-branch="Dhanmondi" onclick="inspectLog(&#39;LOG-9838&#39;, &#39;Kamrul Hasan&#39;, &#39;Reception&#39;, &#39;SERIAL_REJOINED&#39;, &#39;SER-20411 (#03)&#39;, &#39;Dhanmondi&#39;, &#39;queue_state: SKIPPED -&gt; CHECKED_IN | slot_offset: +2&#39;)" class="cursor-pointer hover:bg-light-surface-container-low/70 transition-colors duration-state-change">
+                <td class="px-4 py-3 font-mono text-mono-sm tabular-nums text-light-on-surface-variant">17:35:18</td>
+                <td class="px-4 py-3">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface block">Kamrul Hasan</span>
+                  <span data-design-text-token="label-sm" class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-role-reception text-on-role-reception font-label text-label-sm">Reception</span>
+                </td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface">SERIAL_REJOINED</td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-primary">SER-20411 (#03)</td>
+                <td class="px-4 py-3 font-body text-body-sm text-light-on-surface">Dhanmondi</td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant">9b01...31f0</td>
+              </tr>
+
+              <tr data-role="lab" data-branch="Uttara" onclick="inspectLog(&#39;LOG-9837&#39;, &#39;Sajib Hossain&#39;, &#39;Lab Tech&#39;, &#39;SAMPLE_STAGE_UPDATED&#39;, &#39;SMP-7721 (Lipid)&#39;, &#39;Uttara&#39;, &#39;stage: COLLECTED -&gt; PROCESSING | lock_version: 2&#39;)" class="cursor-pointer hover:bg-light-surface-container-low/70 transition-colors duration-state-change">
+                <td class="px-4 py-3 font-mono text-mono-sm tabular-nums text-light-on-surface-variant">17:29:04</td>
+                <td class="px-4 py-3">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface block">Sajib Hossain</span>
+                  <span data-design-text-token="label-sm" class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-role-lab text-on-role-lab font-label text-label-sm">Lab Tech</span>
+                </td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface">SAMPLE_STAGE_UPDATED</td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-primary">SMP-7721</td>
+                <td class="px-4 py-3 font-body text-body-sm text-light-on-surface">Uttara</td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant">2e88...a77c</td>
+              </tr>
+
+              <tr data-role="patient" data-branch="Dhanmondi" onclick="inspectLog(&#39;LOG-9836&#39;, &#39;Farhana Rahman&#39;, &#39;Patient&#39;, &#39;SERIAL_BOOKED&#39;, &#39;SER-20425 (#08)&#39;, &#39;Dhanmondi&#39;, &#39;doctor: BMDC-41209 | fee_bdt: 1200 | db_lock: SERIALIZABLE&#39;)" class="cursor-pointer hover:bg-light-surface-container-low/70 transition-colors duration-state-change">
+                <td class="px-4 py-3 font-mono text-mono-sm tabular-nums text-light-on-surface-variant">17:21:55</td>
+                <td class="px-4 py-3">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface block">Farhana Rahman</span>
+                  <span data-design-text-token="label-sm" class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-role-patient text-on-role-patient font-label text-label-sm">Patient</span>
+                </td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface">SERIAL_BOOKED</td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-primary">SER-20425 (#08)</td>
+                <td class="px-4 py-3 font-body text-body-sm text-light-on-surface">Dhanmondi</td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant">6c45...88d1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Event Payload Inspector -->
+      <section class="bg-light-surface-container-lowest/90 backdrop-blur-md rounded-2xl p-5 border border-light-outline-variant/50 shadow-sm flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Selected Event Payload</span>
+          <span id="inspector-id" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">LOG-9841 · LAB_RESULT_APPROVED</span>
+        </div>
+        <div id="inspector-payload" class="p-3.5 rounded-xl bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface">
+          actor: Dr. Tasnim Ara (Pathologist) | entity: LAB-8832 (CBC) | branch: Dhanmondi | status: VERIFIED -&gt; APPROVED | sha256: 8f3c...91a2
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let activeRole = 'all';
+
+    function setRoleFilter(role, btn) {
+      activeRole = role;
+      document.querySelectorAll('.role-chip').forEach(el => {
+        el.classList.remove('ring-2', 'ring-light-primary', 'ring-offset-1');
+      });
+      if (btn) btn.classList.add('ring-2', 'ring-light-primary', 'ring-offset-1');
+      filterLogs();
+    }
+
+    function filterLogs() {
+      const q = (document.getElementById('log-search').value || '').toLowerCase();
+      const branch = document.getElementById('log-branch').value;
+      document.querySelectorAll('#logs-tbody tr').forEach(row => {
+        const matchRole = activeRole === 'all' || row.dataset.role === activeRole;
+        const matchBranch = branch === 'all' || row.dataset.branch === branch;
+        const matchText = !q || row.textContent.toLowerCase().includes(q);
+        row.hidden = !(matchRole && matchBranch && matchText);
+      });
+    }
+
+    function inspectLog(id, actor, role, action, entity, branch, detail) {
+      document.getElementById('inspector-id').textContent = id + ' · ' + action;
+      document.getElementById('inspector-payload').textContent =
+        'actor: ' + actor + ' (' + role + ') | entity: ' + entity + ' | branch: ' + branch + ' | ' + detail;
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,660 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Search &amp; Filters — MedAxis</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas-bg': '#CFD8EC',
+        'canvas-orb-primary': '#2B4C9B',
+        'canvas-orb-secondary': '#8CA6E8',
+        'sidebar-bg': '#F4F7FD',
+        'sidebar-surface': '#E4ECFA',
+        'sidebar-text': '#181E2E',
+        'sidebar-muted': '#55607A',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'role-patient': '#2554C7',
+        'on-role-patient': '#FFFFFF',
+        'role-patient-bg': '#EFF6FF',
+        'role-doctor': '#0D9488',
+        'on-role-doctor': '#1D1D1D',
+        'role-doctor-bg': '#F0FDFA',
+        'role-reception': '#4F46E5',
+        'on-role-reception': '#FFFFFF',
+        'role-reception-bg': '#EEF2FF',
+        'role-lab': '#B45309',
+        'on-role-lab': '#FFFFFF',
+        'role-lab-bg': '#FFFBEB',
+        'role-approver': '#BE123C',
+        'on-role-approver': '#FFFFFF',
+        'role-approver-bg': '#FFF1F2',
+        'role-finance': '#0369A1',
+        'on-role-finance': '#FFFFFF',
+        'role-finance-bg': '#F0F9FF',
+        'role-admin': '#1C212E',
+        'on-role-admin': '#FFFFFF',
+        'role-admin-bg': '#E2E8F0',
+        'light-primary': '#2554C7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E429F',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#55607A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E4ECFA',
+        'light-on-secondary-container': '#181E2E',
+        'light-tertiary': '#1C212E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E2E8F0',
+        'light-on-tertiary-container': '#1C212E',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#CFD8EC',
+        'light-on-background': '#181E2E',
+        'light-surface': '#F8FAFF',
+        'light-surface-dim': '#D5DDF0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5FC',
+        'light-surface-container': '#E8EEF9',
+        'light-surface-container-high': '#DFE7F6',
+        'light-surface-container-highest': '#D6E0F2',
+        'light-on-surface': '#181E2E',
+        'light-surface-variant': '#E1E7F5',
+        'light-on-surface-variant': '#47516B',
+        'light-outline': '#757F99',
+        'light-outline-variant': '#C7D1E6',
+        'light-inverse-surface': '#1C212E',
+        'light-inverse-on-surface': '#F8FAFF',
+        'light-inverse-primary': '#B4C7FF',
+        'dark-primary': '#BAC3FF',
+        'dark-on-primary': '#00218D',
+        'dark-primary-container': '#2D46B9',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#BCC4F7',
+        'dark-on-secondary': '#252D57',
+        'dark-secondary-container': '#3E4672',
+        'dark-on-secondary-container': '#DEE1FF',
+        'dark-tertiary': '#FFB694',
+        'dark-on-tertiary': '#571F00',
+        'dark-tertiary-container': '#8E3700',
+        'dark-on-tertiary-container': '#FFDBCC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12131A',
+        'dark-on-background': '#E3E1EB',
+        'dark-surface': '#12131A',
+        'dark-surface-dim': '#12131A',
+        'dark-surface-bright': '#383940',
+        'dark-surface-container-lowest': '#0D0E15',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#292931',
+        'dark-surface-container-highest': '#34343C',
+        'dark-on-surface': '#E3E1EB',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C5C5D6',
+        'dark-outline': '#8F909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#E3E1EB',
+        'dark-inverse-on-surface': '#2F3037',
+        'dark-inverse-primary': '#3B53C6',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-canvas-bg text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Atmospheric Background Clouds -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
+      <div class="absolute -top-24 left-1/4 w-[34rem] h-[34rem] rounded-full bg-canvas-orb-secondary/55 blur-3xl"></div>
+      <div class="absolute top-1/3 -right-24 w-[30rem] h-[30rem] rounded-full bg-canvas-orb-primary/25 blur-3xl"></div>
+      <div class="absolute -bottom-24 left-1/3 w-[36rem] h-[36rem] rounded-full bg-canvas-orb-secondary/60 blur-3xl"></div>
+    </div>
+
+    <!-- Floating Frosted-Glass Left Sidebar Navigation -->
+    <aside class="m-4 mr-0 w-64 shrink-0 min-h-[calc(1024px-2rem)] rounded-2xl bg-sidebar-bg/80 backdrop-blur-xl border border-light-surface-container-lowest/90 shadow-lg text-sidebar-text flex flex-col justify-between p-5 relative z-10" data-stitch-vh="min-h-[calc(1024px-2rem)]===min-h-[calc(100vh-2rem)]">
+      <div class="flex flex-col gap-6">
+        <a href="../landing/Landing.html" class="flex items-center gap-3 px-2">
+          <div class="w-9 h-9 rounded-xl bg-light-primary flex items-center justify-center text-light-on-primary shadow-sm">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_hospital</span>
+          </div>
+          <div>
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-sidebar-text block">MedAxis</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sidebar-muted block">Dhanmondi · BDT</span>
+          </div>
+        </a>
+
+        <nav class="flex flex-col gap-1.5" aria-label="Workspace navigation">
+          <a href="../patient-portal/PatientPortal.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_search</span>
+              <span data-design-text-token="label-md">Patient Portal</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-patient"></span>
+          </a>
+          <a href="../doctor-search/DoctorSearch.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-light-surface-container-lowest text-sidebar-text font-label text-label-md shadow-sm border-l-4 border-role-patient">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md text-role-patient" aria-hidden="true">manage_search</span>
+              <span data-design-text-token="label-md">Doctor Search</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-patient"></span>
+          </a>
+          <a href="../patient-doctors/PatientDoctors.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">medical_services</span>
+              <span data-design-text-token="label-md">Doctors (Patient)</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-patient"></span>
+          </a>
+          <a href="../patient-profile/PatientProfile.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">badge</span>
+              <span data-design-text-token="label-md">My Profile</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-patient"></span>
+          </a>
+          <a href="../live-queue/LiveQueue.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">queue</span>
+              <span data-design-text-token="label-md">Live Queue</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-patient"></span>
+          </a>
+          <a href="../doctor-console/DoctorConsole.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">stethoscope</span>
+              <span data-design-text-token="label-md">Doctor Console</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-doctor"></span>
+          </a>
+          <a href="../reception-desk/ReceptionDesk.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">support_agent</span>
+              <span data-design-text-token="label-md">Reception Desk</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-reception"></span>
+          </a>
+          <a href="../lab-workflow/LabWorkflow.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">biotech</span>
+              <span data-design-text-token="label-md">Lab &amp; Pathology</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-lab"></span>
+          </a>
+          <a href="../finance-billing/FinanceBilling.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+              <span data-design-text-token="label-md">Finance &amp; Billing</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-finance"></span>
+          </a>
+          <a href="../admin-dashboard/AdminDashboard.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sidebar-muted hover:bg-light-surface-container-lowest/70 hover:text-sidebar-text font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+              <span data-design-text-token="label-md">Admin &amp; Audit</span>
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-role-admin"></span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Active Role & Sign Out -->
+      <div class="pt-4 border-t border-light-outline-variant/50 flex flex-col gap-3">
+        <div class="p-3 rounded-xl bg-light-surface-container-lowest/90 border border-light-outline-variant/40 flex items-center justify-between gap-2">
+          <div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-sidebar-text block">Farhana Rahman</span>
+            <span data-design-text-token="label-sm" class="inline-block mt-1 px-2 py-0.5 rounded-full bg-role-patient text-on-role-patient font-label text-label-sm">Patient</span>
+          </div>
+          <a href="../login/Login.html" aria-label="Sign out" class="text-sidebar-muted hover:text-sidebar-text p-1.5 rounded-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-7 relative z-10 flex flex-col gap-6 max-w-6xl">
+      <!-- Contextual Page Header -->
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-role-patient-bg text-role-patient font-label text-label-sm mb-2">
+            <span class="w-2 h-2 rounded-full bg-role-patient"></span>
+            Doctor Search · 3 Branches
+          </span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Search Specialists by Filter</h1>
+        </div>
+        <a href="../patient-profile/PatientProfile.html" class="px-4 py-2.5 rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant/60 text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low inline-flex items-center gap-2 shadow-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md text-role-patient" aria-hidden="true">badge</span>
+          <span data-design-text-token="label-md">My Profile</span>
+        </a>
+      </header>
+
+      <!-- Multi-Criteria Search & Filter Card -->
+      <section class="bg-light-surface-container-lowest/95 backdrop-blur-md rounded-xl p-5 border border-light-outline-variant/50 shadow-sm flex flex-col gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Doctor Name</span>
+            <div class="relative">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+              <input id="filter-name" type="text" placeholder="e.g. Nusrat, Tanvir..." class="w-full pl-10 pr-3.5 py-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-role-patient focus:ring-role-patient">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Speciality</span>
+            <select id="filter-speciality" class="px-3.5 py-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-role-patient focus:ring-role-patient">
+              <option value>All Specialities</option>
+              <option value="Cardiology">Cardiology</option>
+              <option value="Internal Medicine">Internal Medicine</option>
+              <option value="Dermatology">Dermatology</option>
+              <option value="Orthopedics">Orthopedics</option>
+              <option value="Pediatrics">Pediatrics</option>
+              <option value="Neurology">Neurology</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Location / Branch</span>
+            <select id="filter-location" class="px-3.5 py-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-role-patient focus:ring-role-patient">
+              <option value>All Branches</option>
+              <option value="Dhanmondi Main">Dhanmondi Main</option>
+              <option value="Gulshan Diagnostic">Gulshan Diagnostic</option>
+              <option value="Uttara Hub">Uttara Hub</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Availability</span>
+            <select id="filter-availability" class="px-3.5 py-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-role-patient focus:ring-role-patient">
+              <option value>Any Availability</option>
+              <option value="Today">Available Today</option>
+              <option value="Next 3 Days">Next 3 Days</option>
+              <option value="Morning">Morning Session</option>
+              <option value="Evening">Evening Session</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-light-outline-variant/40">
+          <div class="flex flex-wrap items-center gap-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Quick Filters:</span>
+            <button type="button" data-quick-availability="Today" class="quick-filter-btn px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-sm hover:bg-role-patient-bg hover:text-role-patient transition-colors">Available Today</button>
+            <button type="button" data-quick-location="Dhanmondi Main" class="quick-filter-btn px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-sm hover:bg-role-patient-bg hover:text-role-patient transition-colors">Dhanmondi Main</button>
+            <button type="button" data-quick-speciality="Cardiology" class="quick-filter-btn px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-sm hover:bg-role-patient-bg hover:text-role-patient transition-colors">Cardiology</button>
+            <button id="clear-filters-btn" type="button" class="px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">Clear Filters</button>
+          </div>
+          <span id="results-count" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">Showing 6 of 6 specialists</span>
+        </div>
+      </section>
+
+      <!-- Doctor Results Grid -->
+      <section id="doctor-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
+        <!-- Card 1: Dr. Nusrat Jahan -->
+        <article class="doctor-card bg-light-surface-container-lowest/95 backdrop-blur-md rounded-xl p-5 border border-light-outline-variant/50 shadow-sm flex flex-col justify-between gap-4 h-full" data-name="Dr. Nusrat Jahan" data-speciality="Cardiology" data-location="Dhanmondi Main" data-availability="Today Evening">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <img src="images/image_1.png" alt="Dr. Nusrat Jahan" class="w-14 h-14 rounded-xl object-cover shrink-0">
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Dr. Nusrat Jahan</h2>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-teal-700 block">Cardiology · FCPS</span>
+                </div>
+              </div>
+              <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">Today</span>
+            </div>
+
+            <div class="flex flex-col gap-1.5 text-body-sm text-light-on-surface-variant">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-role-patient" aria-hidden="true">location_on</span>
+                <span data-design-text-token="body-sm">Dhanmondi Main · Room 304</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-role-patient" aria-hidden="true">schedule</span>
+                <span data-design-text-token="body-sm" class="tabular-nums">Evening · 4:00 PM – 8:00 PM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-light-outline-variant/40 flex items-center justify-between gap-3">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant block">Consultation</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md tabular-nums text-light-on-surface">৳1,200</span>
+            </div>
+            <a href="../patient-portal/PatientPortal.html" class="px-4 py-2 rounded-md bg-role-patient text-on-role-patient font-label text-label-md hover:opacity-95 transition-opacity">Book Serial</a>
+          </div>
+        </article>
+
+        <!-- Card 2: Dr. Tanvir Ahmed -->
+        <article class="doctor-card bg-light-surface-container-lowest/95 backdrop-blur-md rounded-xl p-5 border border-light-outline-variant/50 shadow-sm flex flex-col justify-between gap-4 h-full" data-name="Dr. Tanvir Ahmed" data-speciality="Internal Medicine" data-location="Gulshan Diagnostic" data-availability="Today Morning">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <img src="images/image_2.png" alt="Dr. Tanvir Ahmed" class="w-14 h-14 rounded-xl object-cover shrink-0">
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Dr. Tanvir Ahmed</h2>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-teal-700 block">Internal Medicine · MD</span>
+                </div>
+              </div>
+              <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">Today</span>
+            </div>
+
+            <div class="flex flex-col gap-1.5 text-body-sm text-light-on-surface-variant">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-role-patient" aria-hidden="true">location_on</span>
+                <span data-design-text-token="body-sm">Gulshan Diagnostic · Suite 202</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-role-patient" aria-hidden="true">schedule</span>
+                <span data-design-text-token="body-sm" class="tabular-nums">Morning · 9:30 AM – 1:30 PM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-light-outline-variant/40 flex items-center justify-between gap-3">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant block">Consultation</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md tabular-nums text-light-on-surface">৳1,000</span>
+            </div>
+            <a href="../patient-portal/PatientPortal.html" class="px-4 py-2 rounded-md bg-role-patient text-on-role-patient font-label text-label-md hover:opacity-95 transition-opacity">Book Serial</a>
+          </div>
+        </article>
+
+        <!-- Card 3: Dr. Samira Karim -->
+        <article class="doctor-card bg-light-surface-container-lowest/95 backdrop-blur-md rounded-xl p-5 border border-light-outline-variant/50 shadow-sm flex flex-col justify-between gap-4 h-full" data-name="Dr. Samira Karim" data-speciality="Dermatology" data-location="Uttara Hub" data-availability="Next 3 Days Evening">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <img src="images/image_3.png" alt="Dr. Samira Karim" class="w-14 h-14 rounded-xl object-cover shrink-0">
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Dr. Samira Karim</h2>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-teal-700 block">Dermatology · DDV</span>
+                </div>
+              </div>
+              <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">Next 3d</span>
+            </div>
+
+            <div class="flex flex-col gap-1.5 text-body-sm text-light-on-surface-variant">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-role-patient" aria-hidden="true">location_on</span>
+                <span data-design-text-token="body-sm">Uttara Hub · Room 108</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-role-patient" aria-hidden="true">schedule</span>
+                <span data-design-text-token="body-sm" class="tabular-nums">Evening · Tue &amp; Thu 5:00 PM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-light-outline-variant/40 flex items-center justify-between gap-3">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant block">Consultation</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md tabular-nums text-light-on-surface">৳900</span>
+            </div>
+            <a href="../patient-portal/PatientPortal.html" class="px-4 py-2 rounded-md bg-role-patient text-on-role-patient font-label text-label-md hover:opacity-95 transition-opacity">Book Serial</a>
+          </div>
+        </article>
+
+        <!-- Card 4: Dr. Mahmudul Hasan -->
+        <article class="doctor-card bg-light-surface-container-lowest/95 backdrop-blur-md rounded-xl p-5 border border-light-outline-variant/50 shadow-sm flex flex-col justify-between gap-4 h-full" data-name="Dr. Mahmudul Hasan" data-speciality="Orthopedics" data-location="Dhanmondi Main" data-availability="Today Morning">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-xl bg-role-doctor-bg text-teal-700 flex items-center justify-center font-headline text-title-lg shrink-0">MH</div>
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Dr. Mahmudul Hasan</h2>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-teal-700 block">Orthopedics · MS Ortho</span>
+                </div>
+              </div>
+              <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">Today</span>
+            </div>
+
+            <div class="flex flex-col gap-1.5 text-body-sm text-light-on-surface-variant">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-role-patient" aria-hidden="true">location_on</span>
+                <span data-design-text-token="body-sm">Dhanmondi Main · Room 211</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-role-patient" aria-hidden="true">schedule</span>
+                <span data-design-text-token="body-sm" class="tabular-nums">Morning · 10:00 AM – 2:00 PM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-light-outline-variant/40 flex items-center justify-between gap-3">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant block">Consultation</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md tabular-nums text-light-on-surface">৳1,100</span>
+            </div>
+            <a href="../patient-portal/PatientPortal.html" class="px-4 py-2 rounded-md bg-role-patient text-on-role-patient font-label text-label-md hover:opacity-95 transition-opacity">Book Serial</a>
+          </div>
+        </article>
+
+        <!-- Card 5: Dr. Farzana Yasmin -->
+        <article class="doctor-card bg-light-surface-container-lowest/95 backdrop-blur-md rounded-xl p-5 border border-light-outline-variant/50 shadow-sm flex flex-col justify-between gap-4 h-full" data-name="Dr. Farzana Yasmin" data-speciality="Pediatrics" data-location="Gulshan Diagnostic" data-availability="Next 3 Days Evening">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-xl bg-role-patient-bg text-role-patient flex items-center justify-center font-headline text-title-lg shrink-0">FY</div>
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Dr. Farzana Yasmin</h2>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-teal-700 block">Pediatrics · DCH</span>
+                </div>
+              </div>
+              <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">Next 3d</span>
+            </div>
+
+            <div class="flex flex-col gap-1.5 text-body-sm text-light-on-surface-variant">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-role-patient" aria-hidden="true">location_on</span>
+                <span data-design-text-token="body-sm">Gulshan Diagnostic · Suite 104</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-role-patient" aria-hidden="true">schedule</span>
+                <span data-design-text-token="body-sm" class="tabular-nums">Evening · Wed &amp; Sat 4:30 PM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-light-outline-variant/40 flex items-center justify-between gap-3">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant block">Consultation</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md tabular-nums text-light-on-surface">৳950</span>
+            </div>
+            <a href="../patient-portal/PatientPortal.html" class="px-4 py-2 rounded-md bg-role-patient text-on-role-patient font-label text-label-md hover:opacity-95 transition-opacity">Book Serial</a>
+          </div>
+        </article>
+
+        <!-- Card 6: Dr. Ashraful Islam -->
+        <article class="doctor-card bg-light-surface-container-lowest/95 backdrop-blur-md rounded-xl p-5 border border-light-outline-variant/50 shadow-sm flex flex-col justify-between gap-4 h-full" data-name="Dr. Ashraful Islam" data-speciality="Neurology" data-location="Uttara Hub" data-availability="Today Morning">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-xl bg-role-reception-bg text-role-reception flex items-center justify-center font-headline text-title-lg shrink-0">AI</div>
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Dr. Ashraful Islam</h2>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-teal-700 block">Neurology · MD Neuro</span>
+                </div>
+              </div>
+              <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">Today</span>
+            </div>
+
+            <div class="flex flex-col gap-1.5 text-body-sm text-light-on-surface-variant">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-role-patient" aria-hidden="true">location_on</span>
+                <span data-design-text-token="body-sm">Uttara Hub · Room 302</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-role-patient" aria-hidden="true">schedule</span>
+                <span data-design-text-token="body-sm" class="tabular-nums">Morning · 11:00 AM – 3:00 PM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-light-outline-variant/40 flex items-center justify-between gap-3">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant block">Consultation</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md tabular-nums text-light-on-surface">৳1,300</span>
+            </div>
+            <a href="../patient-portal/PatientPortal.html" class="px-4 py-2 rounded-md bg-role-patient text-on-role-patient font-label text-label-md hover:opacity-95 transition-opacity">Book Serial</a>
+          </div>
+        </article>
+      </section>
+
+      <!-- Empty State -->
+      <section id="empty-state" hidden class="bg-light-surface-container-lowest/95 backdrop-blur-md rounded-xl p-8 border border-light-outline-variant/50 shadow-sm text-center flex flex-col items-center gap-3">
+        <span class="material-symbols-outlined text-headline-lg text-light-on-surface-variant" aria-hidden="true">search_off</span>
+        <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">No doctors match your current filters</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Try clearing one of the speciality, branch, or availability filters.</p>
+        <button id="empty-reset-btn" type="button" class="px-4 py-2 rounded-md bg-role-patient text-on-role-patient font-label text-label-md">Reset All Filters</button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const nameInput = document.getElementById('filter-name');
+      const specSelect = document.getElementById('filter-speciality');
+      const locSelect = document.getElementById('filter-location');
+      const availSelect = document.getElementById('filter-availability');
+      const cards = Array.from(document.querySelectorAll('.doctor-card'));
+      const countEl = document.getElementById('results-count');
+      const emptyEl = document.getElementById('empty-state');
+      const gridEl = document.getElementById('doctor-grid');
+
+      function applyFilters() {
+        const nameQ = nameInput.value.trim().toLowerCase();
+        const specQ = specSelect.value;
+        const locQ = locSelect.value;
+        const availQ = availSelect.value;
+
+        let visible = 0;
+        cards.forEach(function (card) {
+          const name = (card.dataset.name || '').toLowerCase();
+          const spec = card.dataset.speciality || '';
+          const loc = card.dataset.location || '';
+          const avail = card.dataset.availability || '';
+
+          const matches =
+            (!nameQ || name.includes(nameQ)) &&
+            (!specQ || spec === specQ) &&
+            (!locQ || loc === locQ) &&
+            (!availQ || avail.includes(availQ));
+
+          card.hidden = !matches;
+          if (matches) visible++;
+        });
+
+        countEl.textContent = 'Showing ' + visible + ' of ' + cards.length + ' specialists';
+        gridEl.hidden = visible === 0;
+        emptyEl.hidden = visible !== 0;
+      }
+
+      function resetAll() {
+        nameInput.value = '';
+        specSelect.value = '';
+        locSelect.value = '';
+        availSelect.value = '';
+        applyFilters();
+      }
+
+      nameInput.addEventListener('input', applyFilters);
+      specSelect.addEventListener('change', applyFilters);
+      locSelect.addEventListener('change', applyFilters);
+      availSelect.addEventListener('change', applyFilters);
+      document.getElementById('clear-filters-btn').addEventListener('click', resetAll);
+      document.getElementById('empty-reset-btn').addEventListener('click', resetAll);
+
+      document.querySelectorAll('.quick-filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (btn.dataset.quickAvailability) availSelect.value = btn.dataset.quickAvailability;
+          if (btn.dataset.quickLocation) locSelect.value = btn.dataset.quickLocation;
+          if (btn.dataset.quickSpeciality) specSelect.value = btn.dataset.quickSpeciality;
+          applyFilters();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
