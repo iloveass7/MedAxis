@@ -8,5 +8,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     globalSetup: 'tests/global-setup.ts',
+    // Some tests act out a whole morning, one request after another.
+    testTimeout: 20_000,
   },
 });

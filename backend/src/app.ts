@@ -16,6 +16,7 @@ import { doctorRoutes } from './modules/doctors/doctors.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { catalogueRoutes } from './modules/lab/catalogue.routes.js';
 import { labRoutes } from './modules/lab/lab.routes.js';
+import { logRoutes } from './modules/logs/logs.routes.js';
 import { notificationRoutes } from './modules/notifications/notifications.routes.js';
 import { patientRoutes } from './modules/patients/patients.routes.js';
 import { appointmentRoutes, sessionQueueRoutes } from './modules/queue/queue.routes.js';
@@ -43,6 +44,7 @@ export function apiRouters(ctx: AppContext): [path: string, router: Router][] {
     ['/lab', labRoutes(ctx)],
     ['/lab', catalogueRoutes(ctx)],
     ['/notifications', notificationRoutes(ctx)],
+    ['/logs', logRoutes(ctx)],
     ['/audit-logs', auditRoutes(ctx)],
   ];
 }

@@ -52,6 +52,22 @@ const branch = {
   longitude: { type: 'number', example: 90.3687 },
 };
 
+const labTest = {
+  name: text('Vitamin D'),
+  pricePaisa: paisa(180_000),
+  isActive: { type: 'boolean' },
+  fields: list({
+    type: 'object',
+    properties: {
+      key: text('vitamin_d'),
+      label: text('Vitamin D'),
+      unit: text('ng/mL'),
+      min: nullable({ type: 'number', example: 30 }),
+      max: nullable({ type: 'number', example: 100 }),
+    },
+  }),
+};
+
 const paging = { page: whole(1), pageSize: whole(25, { maximum: 100 }) };
 const period = { from: day, to: day, branchId: uuid };
 
@@ -136,6 +152,43 @@ export const operations: Operation[] = [
     tag: 'Accounts',
     access: 'public',
     summary: 'Sign out',
+    success: 204,
+  },
+  {
+    method: 'post',
+    path: '/auth/forgot-password',
+    tag: 'Accounts',
+    access: 'public',
+    summary: 'Ask for a link to choose a new password',
+    description: 'Always answers the same, whether or not the account exists.',
+    body: { email },
+    success: 204,
+  },
+  {
+    method: 'post',
+    path: '/auth/set-password',
+    tag: 'Accounts',
+    access: 'public',
+    summary: 'Choose a password with an emailed link',
+    description: 'Each link works once. Every other session of the account ends.',
+    body: { token: text('from the link'), password },
+    success: 204,
+  },
+  {
+    method: 'post',
+    path: '/auth/confirm-email',
+    tag: 'Accounts',
+    access: 'public',
+    summary: 'Confirm an email address with an emailed link',
+    body: { token: text('from the link') },
+    success: 204,
+  },
+  {
+    method: 'post',
+    path: '/auth/resend-confirmation',
+    tag: 'Accounts',
+    access: everyone,
+    summary: 'Send the confirmation email again',
     success: 204,
   },
   {
@@ -460,10 +513,46 @@ export const operations: Operation[] = [
     method: 'post',
     path: '/lab/reports/{id}/open',
     tag: 'Laboratory',
-    access: ['PATIENT', 'RECEPTIONIST'],
+    access: ['PATIENT', 'RECEPTIONIST', 'DOCTOR'],
     summary: 'Read an approved report',
     description: 'A POST because every view is recorded, and the patient’s first one delivers it.',
     errors: { 409: 'The report is not ready.' },
+  },
+
+  {
+    method: 'get',
+    path: '/lab/patients/{id}/reports',
+    tag: 'Laboratory',
+    access: ['DOCTOR'],
+    summary: 'Approved reports of a patient the doctor is treating',
+    description: 'From check-in until 30 days after a session with this doctor.',
+  },
+  {
+    method: 'get',
+    path: '/lab/catalogue',
+    tag: 'Laboratory',
+    access: ['ADMIN'],
+    summary: 'All tests with prices, units and normal ranges',
+  },
+  {
+    method: 'post',
+    path: '/lab/catalogue',
+    tag: 'Laboratory',
+    access: ['ADMIN'],
+    summary: 'Add a test',
+    body: labTest,
+    success: 201,
+    errors: { 409: 'Another test has this name.' },
+  },
+  {
+    method: 'put',
+    path: '/lab/catalogue/{id}',
+    tag: 'Laboratory',
+    access: ['ADMIN'],
+    summary: 'Change a test or switch it off',
+    description: 'Earlier reports and invoices keep their own ranges and prices.',
+    body: labTest,
+    errors: { 409: 'Another test has this name.' },
   },
 
   {
@@ -627,6 +716,24 @@ export const operations: Operation[] = [
     summary: 'Choose the doctors a receptionist assists',
     body: { doctorIds: list(uuid) },
     success: 204,
+  },
+  {
+    method: 'post',
+    path: '/staff/admins',
+    tag: 'Administration',
+    access: ['ADMIN'],
+    summary: 'Invite another admin by email',
+    body: { name: text('Farzana Haque'), email },
+    success: 201,
+    errors: { 409: 'The email is already used.' },
+  },
+  {
+    method: 'get',
+    path: '/logs',
+    tag: 'Administration',
+    access: ['DOCTOR', 'RECEPTIONIST', 'LAB_TECHNICIAN', 'PATHOLOGIST', 'FINANCE'],
+    summary: 'The log of my department and branch. Doctors see their own sessions',
+    query: { ...paging, action: text('PATIENT_CALLED'), person: text('Tanjila'), date: day },
   },
   {
     method: 'get',
