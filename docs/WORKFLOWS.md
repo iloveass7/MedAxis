@@ -77,7 +77,7 @@ Emails carry no medical details, only a login link. Failures retry with increasi
 - Reports: daily collection, dues, refunds, by branch.
 
 ## Reviews
-Only after a COMPLETED visit, one per visit. Doctor performance shows rating with review count, patients seen, cancellations and delays.
+Only after a COMPLETED visit, one per visit. Shown to everyone without the patient's name. Doctor performance shows rating with review count, patients seen, cancellations and delays.
 
 ## Security
 - Every request checks account status, role **and** ownership: own records for patients, own sessions for doctors, assigned doctors for assistants, own branch for other staff.
@@ -88,5 +88,5 @@ Only after a COMPLETED visit, one per visit. Doctor performance shows rating wit
 
 ## Failure and recovery
 - Multi-step changes are transactional.
-- Database backups through the host; restore steps go in the README.
+- Database backups through the host. The README has the restore steps.
 - Health check endpoint, and errors logged with a request ID.

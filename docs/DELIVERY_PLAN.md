@@ -34,20 +34,20 @@ The designs are in `design/stitch`. Missing screens are built in the same style 
 Every screen needs loading, empty and error states and must work on a phone.
 
 ## Tests that matter
-- [ ] 20 parallel bookings for 10 places: exactly 10 succeed, with 10 different serials
-- [ ] Booking while the session is being cancelled leaves no live appointment
-- [ ] A repeated booking or payment request returns the first result
-- [ ] Patient cannot read another patient's report or bill
-- [ ] Unapproved report hidden
-- [ ] Entry user cannot approve own result
-- [ ] Pending staff are blocked
-- [ ] A suspended account is refused while its access token is still valid
-- [ ] Reception sees basic patient details from another branch, but not its appointments, lab work or bills
-- [ ] Cancelling a session queues exactly one email per patient
-- [ ] Invalid lab stage change rejected
-- [ ] An outdated lab edit is rejected
-- [ ] Refund cannot exceed payments, including two sent at once
-- [ ] Reception cannot issue a refund
+- [x] 20 parallel bookings for 10 places: exactly 10 succeed, with 10 different serials
+- [x] Booking while the session is being cancelled leaves no live appointment
+- [x] A repeated booking or payment request returns the first result
+- [x] Patient cannot read another patient's report or bill
+- [x] Unapproved report hidden
+- [x] Entry user cannot approve own result
+- [x] Pending staff are blocked
+- [x] A suspended account is refused while its access token is still valid
+- [x] Reception sees basic patient details from another branch, but not its appointments, lab work or bills
+- [x] Cancelling a session queues exactly one email per patient
+- [x] Invalid lab stage change rejected
+- [x] An outdated lab edit is rejected
+- [x] Refund cannot exceed payments, including two sent at once
+- [x] Reception cannot issue a refund
 
 ## Git
 One short-lived branch per feature, such as `feat/booking`. Each feature follows the same steps:
@@ -63,12 +63,12 @@ One short-lived branch per feature, such as `feat/booking`. Each feature follows
 - `.env` files, keys and the original Stitch zip are never committed.
 
 ## Submission checklist
-- [ ] GitHub link (access checked from a logged-out browser)
+- [x] GitHub link (access checked from a logged-out browser)
 - [ ] Live link
-- [ ] README: setup, environment variables, tests
-- [ ] Swagger or Postman docs
-- [ ] Demo login for every role
-- [ ] ERD
+- [x] README: setup, environment variables, tests
+- [x] Swagger or Postman docs
+- [x] Demo login for every role
+- [x] ERD
 - [ ] Google Doc in your own words, link sharing on
 - [ ] Name, phone, and the email you applied with
 - [ ] Demo video (optional)
