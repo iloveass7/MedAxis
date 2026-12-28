@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router';
 import { AppShell } from './components/AppShell';
 import { CanvasBackground } from './components/CanvasBackground';
+import { PublicLayout } from './components/PublicLayout';
 import { RequireAccess } from './components/RequireAccess';
 import { ServerStatusBanner } from './components/ServerStatusBanner';
 import { AuditPage } from './features/admin/AuditPage';
@@ -8,9 +9,15 @@ import { BranchesPage } from './features/admin/BranchesPage';
 import { StaffPage } from './features/admin/StaffPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { WelcomePage } from './features/auth/WelcomePage';
+import { AppointmentsPage } from './features/booking/AppointmentsPage';
+import { DoctorsPage } from './features/booking/DoctorsPage';
+import { LiveQueuePage } from './features/booking/LiveQueuePage';
 import { LandingPage } from './features/landing/LandingPage';
 import { NotFoundPage } from './features/landing/NotFoundPage';
 import { ProfilePage } from './features/patient/ProfilePage';
+import { DisplayPage } from './features/queue/DisplayPage';
+import { QueuePage } from './features/queue/QueuePage';
+import { SessionsPage } from './features/sessions/SessionsPage';
 
 export function App() {
   return (
@@ -20,11 +27,21 @@ export function App() {
       <Routes>
         <Route index element={<LandingPage />} />
         <Route path="login" element={<LoginPage />} />
+        <Route path="display/:sessionId" element={<DisplayPage />} />
+        <Route element={<PublicLayout />}>
+          <Route path="doctors" element={<DoctorsPage />} />
+        </Route>
         <Route element={<RequireAccess />}>
           <Route element={<AppShell />}>
             <Route path="welcome" element={<WelcomePage />} />
             <Route element={<RequireAccess roles={['PATIENT']} />}>
               <Route path="profile" element={<ProfilePage />} />
+              <Route path="appointments" element={<AppointmentsPage />} />
+              <Route path="appointments/:id" element={<LiveQueuePage />} />
+            </Route>
+            <Route element={<RequireAccess roles={['DOCTOR', 'RECEPTIONIST']} />}>
+              <Route path="queue" element={<QueuePage />} />
+              <Route path="sessions" element={<SessionsPage />} />
             </Route>
             <Route path="admin" element={<RequireAccess roles={['ADMIN']} />}>
               <Route path="staff" element={<StaffPage />} />

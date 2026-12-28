@@ -83,3 +83,123 @@ export interface PatientProfile {
   chronicConditions: string | null;
   medications: string | null;
 }
+
+export type SessionStatus = 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+export type AppointmentStatus =
+  'BOOKED' | 'CHECKED_IN' | 'IN_CONSULTATION' | 'COMPLETED' | 'SKIPPED' | 'NO_SHOW' | 'CANCELLED';
+
+export interface OpenSession {
+  id: string;
+  room: string | null;
+  startsAt: string;
+  endsAt: string;
+  delayMinutes: number;
+  branch: { id: string; name: string };
+  distanceKm: number | null;
+  matches: boolean;
+  placesLeft: number;
+  nextSerial: number | null;
+}
+
+export interface DoctorResult {
+  id: string;
+  name: string;
+  specialty: string;
+  bmdcNumber: string;
+  about: string | null;
+  feePaisa: number;
+  sessions: OpenSession[];
+}
+
+export interface StaffSession {
+  id: string;
+  doctorId: string;
+  doctor: string;
+  specialty: string;
+  branch: string;
+  room: string | null;
+  startsAt: string;
+  endsAt: string;
+  capacity: number;
+  delayMinutes: number;
+  status: SessionStatus;
+  booked: number;
+  placesLeft: number;
+  nextSerial: number | null;
+  canManage: boolean;
+}
+
+export interface MyAppointment {
+  id: string;
+  serialNo: number;
+  status: AppointmentStatus;
+  session: {
+    id: string;
+    startsAt: string;
+    endsAt: string;
+    room: string | null;
+    status: SessionStatus;
+    delayMinutes: number;
+    branch: string;
+    doctor: string;
+    specialty: string;
+  };
+}
+
+export interface LiveAppointment {
+  id: string;
+  serialNo: number;
+  status: AppointmentStatus;
+  sessionId: string;
+  sessionStatus: SessionStatus;
+  startsAt: string;
+  doctor: string;
+  specialty: string;
+  branch: string;
+  room: string | null;
+  delayMinutes: number;
+  averageMinutes: number;
+  nowServing: number | null;
+  peopleAhead: number | null;
+  estimatedMinutes: number | null;
+}
+
+export interface BasicPatient {
+  id: string;
+  name: string;
+  patientCode: string;
+  phone: string;
+  dateOfBirth: string;
+  gender: string | null;
+}
+
+export interface QueueAppointment {
+  id: string;
+  serialNo: number;
+  status: AppointmentStatus;
+  calledAt: string | null;
+  patient: BasicPatient & {
+    notes?: {
+      allergies: string[];
+      chronicConditions: string | null;
+      medications: string | null;
+      bloodGroup: string | null;
+    };
+  };
+}
+
+export interface SessionQueue {
+  id: string;
+  doctor: string;
+  specialty: string;
+  branch: { id: string; name: string };
+  room: string | null;
+  startsAt: string;
+  endsAt: string;
+  status: SessionStatus;
+  delayMinutes: number;
+  averageMinutes: number;
+  canManage: boolean;
+  worksAtDesk: boolean;
+  appointments: QueueAppointment[];
+}

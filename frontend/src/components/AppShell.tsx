@@ -1,8 +1,12 @@
 import {
   Building2,
+  CalendarCheck,
+  CalendarDays,
+  ListOrdered,
   LogOut,
   Menu,
   ScrollText,
+  Search,
   UserRound,
   UsersRound,
   X,
@@ -23,6 +27,15 @@ interface NavItem {
 
 /** Hides pages a role cannot use. The API enforces the same rules on every request. */
 export const navItems: NavItem[] = [
+  {
+    to: '/doctors',
+    label: 'Find a doctor',
+    icon: Search,
+    roles: ['PATIENT'],
+  },
+  { to: '/appointments', label: 'My appointments', icon: CalendarCheck, roles: ['PATIENT'] },
+  { to: '/queue', label: 'Queue', icon: ListOrdered, roles: ['DOCTOR', 'RECEPTIONIST'] },
+  { to: '/sessions', label: 'Sessions', icon: CalendarDays, roles: ['DOCTOR', 'RECEPTIONIST'] },
   { to: '/profile', label: 'My profile', icon: UserRound, roles: ['PATIENT'] },
   { to: '/admin/staff', label: 'Staff', icon: UsersRound, roles: ['ADMIN'] },
   { to: '/admin/branches', label: 'Branches', icon: Building2, roles: ['ADMIN'] },
