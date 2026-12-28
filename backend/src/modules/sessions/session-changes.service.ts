@@ -4,6 +4,7 @@ import { AppError } from '../../lib/errors.js';
 import { branchRoom, sessionRoom } from '../../lib/realtime.js';
 import { forbidden, type Actor } from '../../middleware/authenticate.js';
 import { recordAudit } from '../audit/audit.service.js';
+import { voidUnpaidInvoices } from '../billing/billing.service.js';
 import { messages } from '../notifications/notifications.messages.js';
 import { findVisits, queueNotifications, visitOf } from '../notifications/notifications.service.js';
 import { assertOpen, canManageSession, lockSession } from './sessions.access.js';
@@ -36,6 +37,7 @@ export async function cancelSession(
       where: { id: { in: ids } },
       data: { status: 'CANCELLED' },
     });
+    await voidUnpaidInvoices(tx, ids);
     // Unsent messages about this session would now be wrong.
     await tx.notification.deleteMany({ where: { sessionId, status: 'PENDING' } });
 
@@ -150,17 +152,23 @@ export async function closeForgottenSessions(ctx: AppContext): Promise<void> {
         where: { sessionId, status: 'IN_CONSULTATION' },
         data: { status: 'COMPLETED' },
       });
-      const absent = await tx.appointment.updateMany({
+      const absent = await tx.appointment.findMany({
         where: { sessionId, status: { in: ['BOOKED', 'CHECKED_IN', 'SKIPPED'] } },
+        select: { id: true },
+      });
+      const absentIds = absent.map(({ id }) => id);
+      await tx.appointment.updateMany({
+        where: { id: { in: absentIds } },
         data: { status: 'NO_SHOW' },
       });
+      await voidUnpaidInvoices(tx, absentIds);
       await recordAudit(tx, {
         actorId: null,
         branchId: session.branchId,
         action: 'SESSION_CLOSED_AUTOMATICALLY',
         entity: 'SESSION',
         entityId: sessionId,
-        after: { noShows: absent.count },
+        after: { noShows: absentIds.length },
       });
     });
     ctx.realtime.changed(sessionRoom(sessionId));

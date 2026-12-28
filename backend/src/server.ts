@@ -8,6 +8,7 @@ import { createDatabase } from './lib/prisma.js';
 import { noRealtime, startRealtime } from './lib/realtime.js';
 import { createMailer } from './modules/notifications/mailer.js';
 import { noOutbox, startOutbox } from './modules/notifications/outbox.js';
+import { seedActivity } from './seed/demo-activity.js';
 import { seedDemo } from './seed/demo.js';
 
 const env = loadEnv();
@@ -29,6 +30,10 @@ ctx.realtime = startRealtime(server, db, env);
 
 if (env.DEMO_DATA) {
   await seedDemo(ctx);
+  await seedActivity(ctx).catch((error: unknown) => {
+    // Missing examples should not keep the site from starting.
+    logger.error({ err: error }, 'Demo activity failed');
+  });
   // Keeps a demo site that runs for days supplied with new sessions.
   setInterval(() => {
     seedDemo(ctx).catch((error: unknown) => logger.error({ err: error }, 'Demo data failed'));

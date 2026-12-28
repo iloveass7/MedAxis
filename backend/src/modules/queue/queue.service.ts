@@ -6,6 +6,7 @@ import type { Transaction } from '../../lib/prisma.js';
 import { sessionRoom } from '../../lib/realtime.js';
 import { forbidden, type Actor } from '../../middleware/authenticate.js';
 import { recordAudit } from '../audit/audit.service.js';
+import { voidUnpaidInvoices } from '../billing/billing.service.js';
 import { findAppointment } from '../booking/booking.service.js';
 import { queueTurnNear } from '../notifications/notifications.service.js';
 import {
@@ -67,6 +68,7 @@ export async function moveAppointment(
         queuePosition: position ?? undefined,
       },
     });
+    if (to === 'NO_SHOW') await voidUnpaidInvoices(tx, [appointmentId]);
     await recordAudit(tx, {
       actorId: actor.userId,
       branchId: session.branchId,
@@ -166,10 +168,13 @@ export async function finishSession(
       tx,
       appointments.find(({ status }) => status === 'IN_CONSULTATION'),
     );
-    const { count } = await tx.appointment.updateMany({
-      where: { sessionId, status: { in: ['BOOKED', 'SKIPPED'] } },
+    const absent = appointments.filter(({ status }) => status === 'BOOKED' || status === 'SKIPPED');
+    const absentIds = absent.map(({ id }) => id);
+    await tx.appointment.updateMany({
+      where: { id: { in: absentIds } },
       data: { status: 'NO_SHOW' },
     });
+    await voidUnpaidInvoices(tx, absentIds);
     await tx.session.update({ where: { id: sessionId }, data: { status: 'COMPLETED' } });
     await recordAudit(tx, {
       actorId: actor.userId,
@@ -177,7 +182,7 @@ export async function finishSession(
       action: 'SESSION_FINISHED',
       entity: 'SESSION',
       entityId: sessionId,
-      after: { noShows: count },
+      after: { noShows: absentIds.length },
     });
   });
   ctx.realtime.changed(sessionRoom(sessionId));

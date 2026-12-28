@@ -7,6 +7,7 @@ import { authenticate } from './middleware/authenticate.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { auditRoutes } from './modules/audit/audit.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
+import { billingRoutes } from './modules/billing/billing.routes.js';
 import { branchRoutes } from './modules/branches/branches.routes.js';
 import { doctorRoutes } from './modules/doctors/doctors.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
@@ -41,6 +42,7 @@ export function createApp(ctx: AppContext): Express {
   app.use('/api/doctors', doctorRoutes(ctx));
   app.use('/api/sessions', sessionRoutes(ctx), sessionQueueRoutes(ctx));
   app.use('/api/appointments', appointmentRoutes(ctx));
+  app.use('/api/billing', billingRoutes(ctx));
   app.use('/api/lab', labRoutes(ctx));
   app.use('/api/notifications', notificationRoutes(ctx));
   app.use('/api/audit-logs', auditRoutes(ctx));

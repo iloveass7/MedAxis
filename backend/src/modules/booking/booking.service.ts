@@ -5,6 +5,7 @@ import { isUniqueViolation } from '../../lib/prisma.js';
 import { sessionRoom } from '../../lib/realtime.js';
 import { forbidden, type Actor } from '../../middleware/authenticate.js';
 import { recordAudit } from '../audit/audit.service.js';
+import { createInvoice, voidUnpaidInvoices } from '../billing/billing.service.js';
 import { queueBookingConfirmation, queueTurnNear } from '../notifications/notifications.service.js';
 import { assertBookable, lockSession, worksAtDesk } from '../sessions/sessions.access.js';
 import { findAvailability } from './availability.js';
@@ -55,6 +56,21 @@ export async function bookAppointment(
         entityId: created.id,
         after: { serialNo, sessionId },
       });
+      const doctor = await tx.doctor.findUniqueOrThrow({
+        where: { id: session.doctorId },
+        include: { staff: { select: { name: true } } },
+      });
+      await createInvoice(tx, {
+        patientId,
+        branchId: session.branchId,
+        items: [
+          {
+            description: `Consultation, ${doctor.staff.name}`,
+            amountPaisa: doctor.feePaisa,
+            appointmentId: created.id,
+          },
+        ],
+      });
       await queueBookingConfirmation(ctx, tx, created.id);
       await queueTurnNear(ctx, tx, sessionId);
       return created;
@@ -86,6 +102,7 @@ export async function cancelAppointment(
       throw new AppError(409, 'CANNOT_CANCEL', 'This appointment can no longer be cancelled.');
     }
     await tx.appointment.update({ where: { id: appointmentId }, data: { status: 'CANCELLED' } });
+    await voidUnpaidInvoices(tx, [appointmentId]);
     await recordAudit(tx, {
       actorId: actor.userId,
       branchId: session.branchId,

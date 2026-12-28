@@ -6,6 +6,7 @@ import { isUniqueViolation, type Transaction } from '../../lib/prisma.js';
 import { branchRoom, userRoom } from '../../lib/realtime.js';
 import type { Actor } from '../../middleware/authenticate.js';
 import { recordAudit } from '../audit/audit.service.js';
+import { createInvoice } from '../billing/billing.service.js';
 import { messages } from '../notifications/notifications.messages.js';
 import { queueNotifications } from '../notifications/notifications.service.js';
 import {
@@ -77,6 +78,15 @@ export async function createLabOrder(
         },
         include,
       });
+      const testOf = new Map(tests.map((test) => [test.id, test]));
+      await createInvoice(tx, {
+        patientId,
+        branchId,
+        items: created.items.map((item) => {
+          const { name, pricePaisa } = testOf.get(item.testId)!;
+          return { description: name, amountPaisa: pricePaisa, labItemId: item.id };
+        }),
+      });
       await tx.labEvent.createMany({
         data: created.items.map(({ id }) => ({
           itemId: id,
@@ -90,7 +100,8 @@ export async function createLabOrder(
         action: 'LAB_ORDER_CREATED',
         entity: 'LAB_ORDER',
         entityId: created.id,
-        after: { tests: tests.map(({ name }) => name) },
+        // How many, not which: the audit log is not a second copy of medical records.
+        after: { tests: tests.length },
       });
       return created;
     });
