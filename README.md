@@ -23,7 +23,7 @@ docs       Planning documents
 
 ## Run it locally
 
-You need Node.js 22.12 or newer and PostgreSQL 15 or newer.
+You need Node.js 24.7 or newer and PostgreSQL 15 or newer.
 
 1. Create two empty databases, `medaxis` and `medaxis_test`.
 2. Install the packages: `npm install`
