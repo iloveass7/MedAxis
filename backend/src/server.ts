@@ -1,24 +1,35 @@
+import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
-import { createLogger } from './lib/logger.js';
 import type { AppContext } from './lib/context.js';
+import { DAY_MS } from './lib/dhaka-time.js';
+import { createLogger } from './lib/logger.js';
 import { createDatabase } from './lib/prisma.js';
+import { noRealtime, startRealtime } from './lib/realtime.js';
 import { seedDemo } from './seed/demo.js';
 
 const env = loadEnv();
 const logger = createLogger(env.LOG_LEVEL);
 const db = createDatabase(env.DATABASE_URL);
-const ctx: AppContext = { db, logger, env, rateLimits: true };
 
-if (env.DEMO_DATA) await seedDemo(ctx);
+const ctx: AppContext = { db, logger, env, realtime: noRealtime, rateLimits: true };
+const server = createServer(createApp(ctx));
+// Attached last, because Socket.IO must handle its own requests before Express sees them.
+ctx.realtime = startRealtime(server, db, env);
 
-const server = createApp(ctx).listen(env.PORT, (error) => {
-  if (error) {
-    logger.fatal({ err: error }, 'API could not start');
-    process.exit(1);
-  }
-  logger.info({ port: env.PORT }, 'API started');
+if (env.DEMO_DATA) {
+  await seedDemo(ctx);
+  // Keeps a demo site that runs for days supplied with new sessions.
+  setInterval(() => {
+    seedDemo(ctx).catch((error: unknown) => logger.error({ err: error }, 'Demo data failed'));
+  }, DAY_MS / 24).unref();
+}
+
+server.on('error', (error) => {
+  logger.fatal({ err: error }, 'API could not start');
+  process.exit(1);
 });
+server.listen(env.PORT, () => logger.info({ port: env.PORT }, 'API started'));
 
 let stopping = false;
 function shutDown(signal: string) {
@@ -30,6 +41,7 @@ function shutDown(signal: string) {
   server.close(() => {
     void db.$disconnect().finally(() => process.exit(0));
   });
+  server.closeIdleConnections();
 }
 process.on('SIGTERM', () => shutDown('SIGTERM'));
 process.on('SIGINT', () => shutDown('SIGINT'));

@@ -27,14 +27,14 @@ async function findStaff(tx: Transaction, staffId: string) {
 }
 
 export async function decideOnStaff(
-  { db }: AppContext,
+  { db, realtime }: AppContext,
   actor: Actor,
   staffId: string,
   decision: Decision,
   reason: string | undefined,
-): Promise<{ userId: string }> {
+): Promise<void> {
   const { from, to, action } = decisions[decision];
-  return db.$transaction(async (tx) => {
+  const userId = await db.$transaction(async (tx) => {
     const staff = await findStaff(tx, staffId);
     if (staff.userId === actor.userId) {
       throw new AppError(400, 'OWN_ACCOUNT', 'You cannot change your own account status.');
@@ -64,8 +64,9 @@ export async function decideOnStaff(
       after: { status: to },
       reason,
     });
-    return { userId: staff.userId };
+    return staff.userId;
   });
+  if (to === 'SUSPENDED') realtime.disconnectUser(userId);
 }
 
 /** Each department has one head per branch, so naming a new one replaces the old one. */

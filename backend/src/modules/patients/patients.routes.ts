@@ -2,9 +2,10 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { Gender } from '../../generated/prisma/client.js';
 import type { AppContext } from '../../lib/context.js';
-import { dateOfBirthSchema, nameSchema, phoneSchema } from '../../lib/validation.js';
+import { dateOfBirthSchema, emailSchema, nameSchema, phoneSchema } from '../../lib/validation.js';
 import { actorOf, requireRole } from '../../middleware/authenticate.js';
 import { recordAudit } from '../audit/audit.service.js';
+import { basicPatientFields, registerWalkIn } from './patients.service.js';
 
 const optionalText = (max: number) =>
   z
@@ -27,7 +28,17 @@ const profileSchema = z.object({
   medications: optionalText(1000),
 });
 
-export function patientRoutes({ db }: AppContext): Router {
+const walkInSchema = z.object({
+  name: nameSchema,
+  phone: phoneSchema,
+  dateOfBirth: dateOfBirthSchema,
+  email: emailSchema.nullable(),
+});
+
+const searchSchema = z.object({ search: z.string().trim().min(3).max(100) });
+
+export function patientRoutes(ctx: AppContext): Router {
+  const { db } = ctx;
   const router = Router();
 
   router.get('/me', requireRole('PATIENT'), async (req, res) => {
@@ -54,6 +65,30 @@ export function patientRoutes({ db }: AppContext): Router {
       return after;
     });
     res.json(patient);
+  });
+
+  // Finds patients of every branch, so nobody has to register twice.
+  router.get('/', requireRole('RECEPTIONIST'), async (req, res) => {
+    const { search } = searchSchema.parse(req.query);
+    const digits = search.replace(/[\s-]/g, '');
+    const patients = await db.patient.findMany({
+      where: {
+        OR: [
+          { name: { contains: search, mode: 'insensitive' } },
+          { patientCode: { equals: search, mode: 'insensitive' } },
+          ...(/^\d+$/.test(digits) ? [{ phone: { startsWith: digits } }] : []),
+        ],
+      },
+      select: basicPatientFields,
+      orderBy: { name: 'asc' },
+      take: 20,
+    });
+    res.json(patients);
+  });
+
+  router.post('/', requireRole('RECEPTIONIST'), async (req, res) => {
+    const patient = await registerWalkIn(ctx, actorOf(req), walkInSchema.parse(req.body));
+    res.status(201).json(patient);
   });
 
   return router;
