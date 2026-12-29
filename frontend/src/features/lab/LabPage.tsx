@@ -57,8 +57,12 @@ export function LabPage() {
               ))}
             </div>
             <Card>
-              <CardTitle aside="Oldest first">
-                {stage ? labStageNames[stage] : 'All tests'}
+              <CardTitle
+                aside={
+                  stage === 'APPROVED' || stage === 'DELIVERED' ? 'Newest first' : 'Oldest first'
+                }
+              >
+                {stage ? labStageNames[stage] : 'Tests in progress'}
               </CardTitle>
               {items.length === 0 ? (
                 <Empty title="No tests here" />
