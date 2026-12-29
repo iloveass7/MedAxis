@@ -19,12 +19,14 @@ import { WelcomePage } from './features/auth/WelcomePage';
 import { FinanceReportPage } from './features/billing/FinanceReportPage';
 import { InvoicesPage } from './features/billing/InvoicesPage';
 import { AppointmentsPage } from './features/booking/AppointmentsPage';
+import { DoctorProfilePage } from './features/booking/DoctorProfilePage';
 import { DoctorsPage } from './features/booking/DoctorsPage';
 import { LiveQueuePage } from './features/booking/LiveQueuePage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { LandingPage } from './features/landing/LandingPage';
 import { NotFoundPage } from './features/landing/NotFoundPage';
 import { BillsPage } from './features/patient/BillsPage';
+import { OverviewPage } from './features/patient/OverviewPage';
 import { ProfilePage } from './features/patient/ProfilePage';
 import { DisplayPage } from './features/queue/DisplayPage';
 import { QueuePage } from './features/queue/QueuePage';
@@ -50,11 +52,13 @@ export function App() {
         <Route path="display/:sessionId" element={<DisplayPage />} />
         <Route element={<PublicLayout />}>
           <Route path="doctors" element={<DoctorsPage />} />
+          <Route path="doctors/:id" element={<DoctorProfilePage />} />
         </Route>
         <Route element={<RequireAccess />}>
           <Route element={<AppShell />}>
             <Route path="welcome" element={<WelcomePage />} />
             <Route element={<RequireAccess roles={['PATIENT']} />}>
+              <Route path="overview" element={<OverviewPage />} />
               <Route path="profile" element={<ProfilePage />} />
               <Route path="bills" element={<BillsPage />} />
               <Route path="reports" element={<ReportsPage />} />

@@ -252,7 +252,13 @@ export const operations: Operation[] = [
     summary: 'Find doctors with their sessions for the next 7 days',
     description:
       'Sessions that match the branch and date come first, then others by day and distance.',
-    query: { search: text('Nusrat'), specialty: text('Cardiology'), branchId: uuid, date: day },
+    query: {
+      doctorId: uuid,
+      search: text('Nusrat'),
+      specialty: text('Cardiology'),
+      branchId: uuid,
+      date: day,
+    },
   },
   {
     method: 'get',
