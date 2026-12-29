@@ -9,7 +9,7 @@ New staff are emailed the decision. Admins are invited by another admin and choo
 - A link works once and only until it expires: one hour for a forgotten password, three days for an invitation or a confirmation. A newer link replaces an older one.
 - Asking for a password link gives the same answer whether or not the account exists.
 - Choosing a new password signs the account out everywhere.
-- An unconfirmed email address shows a reminder but does not block the account.
+- Staff are asked to confirm their email address. A reminder shows until they do, but does not block them. Patients are not asked.
 
 ## Finding a doctor
 Search by specialty, doctor, branch or date. If the doctor is not at the chosen branch, show other sessions in the next 7 days, ordered by date, then distance from that branch.

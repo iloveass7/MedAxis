@@ -85,11 +85,9 @@ export async function signUpPatient(ctx: AppContext, input: PatientSignUp) {
         entity: 'USER',
         entityId: user.id,
       });
-      await queueConfirmation(ctx, tx, user);
       return { userId: user.id, refreshToken: await createRefreshToken(tx, user.id) };
     }),
   );
-  ctx.outbox.wake();
   return session;
 }
 
