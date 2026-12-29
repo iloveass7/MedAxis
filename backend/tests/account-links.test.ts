@@ -58,7 +58,9 @@ describe('forgotten password', () => {
 
   it('refuses an expired link, a replaced link, and a link for something else', async () => {
     const { email } = await createPatientAccount();
-    const confirmation = await linkTo(email, 'EMAIL_CONFIRMATION');
+    const staff = await createStaff('FINANCE');
+    await staff.api.post('/auth/resend-confirmation').expect(204);
+    const confirmation = await linkTo(staff.email, 'EMAIL_CONFIRMATION');
     const use = (token: string) => post('set-password', { token, password: 'second password' });
     expect((await use(confirmation)).status).toBe(400);
 
@@ -88,12 +90,20 @@ describe('forgotten password', () => {
 });
 
 describe('email confirmation', () => {
-  it('is sent at sign-up and shows on the account once used', async () => {
-    const { email, body } = await createPatientAccount();
-    expect(body.user.emailConfirmed).toBe(false);
-    const token = await linkTo(email, 'EMAIL_CONFIRMATION');
+  it('is asked of staff, and shows on the account once used', async () => {
+    const staff = await createStaff('FINANCE');
+    const isConfirmed = async () => (await staff.api.get('/auth/me')).body.emailConfirmed;
+    expect(await isConfirmed()).toBe(false);
+    await staff.api.post('/auth/resend-confirmation').expect(204);
+    const token = await linkTo(staff.email, 'EMAIL_CONFIRMATION');
     expect((await post('confirm-email', { token })).status).toBe(204);
-    expect((await login(email, 'first password')).body.user.emailConfirmed).toBe(true);
+    expect(await isConfirmed()).toBe(true);
+  });
+
+  it('is never asked of patients', async () => {
+    const { email, body } = await createPatientAccount();
+    expect(body.user.emailConfirmed).toBe(true);
+    expect(await db.notification.count({ where: { recipient: email } })).toBe(0);
   });
 });
 
@@ -139,7 +149,8 @@ describe('admins', () => {
 
   it('cannot read sign-in links when real email is used', async () => {
     const { email } = await createPatientAccount();
-    const token = await linkTo(email, 'EMAIL_CONFIRMATION');
+    await post('forgot-password', { email });
+    const token = await linkTo(email, 'PASSWORD_RESET');
     const admin = await createStaff('ADMIN');
     const auth = (await admin.api.get('/auth/me')).request.get('Authorization');
     const real = createApp({ ...ctx, env: { ...env, EMAIL_MODE: 'brevo' } });

@@ -50,7 +50,8 @@ export async function loadActor(db: AppContext['db'], userId: string): Promise<A
   return {
     userId: user.id,
     email: user.email,
-    emailConfirmed: user.emailConfirmedAt !== null,
+    // Only staff are asked to confirm their address.
+    emailConfirmed: user.role === 'PATIENT' || user.emailConfirmedAt !== null,
     role: user.role,
     name: staff?.name ?? patient?.name ?? user.email,
     patientId: patient?.id ?? null,

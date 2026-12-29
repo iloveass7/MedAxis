@@ -601,7 +601,7 @@ pg_restore --clean --if-exists --no-owner --dbname="<direct database address>" m
 ## Known limitations
 
 - Emails are simulated. The admin's **Sent emails** page shows every message.
-- Someone who has not confirmed their email address sees a reminder but is not blocked.
+- Staff who have not confirmed their email address see a reminder but are not blocked. Patients are not asked.
 - A walk-in patient who later creates an account gets a second record.
 - Payments are recorded at the counter. There is no payment gateway.
 - The API runs as one server. Several would need a Socket.IO adapter and shared rate limits.
