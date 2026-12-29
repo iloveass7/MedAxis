@@ -116,7 +116,7 @@ docs                  Project documents
 
 1. **Neon** (PostgreSQL): create a project and copy its pooled and direct addresses.
 2. **Render** (API): create a Blueprint from this repository. `render.yaml` holds the settings. Enter `DATABASE_URL` (pooled), `DIRECT_DATABASE_URL` (direct) and `WEB_ORIGIN`. Migrations run before the server starts.
-3. **Vercel** (web): import the repository with `frontend` as the root directory. Set `VITE_SOCKET_URL` to the API address, such as `https://medaxis-api.onrender.com`.
+3. **Vercel** (web): import the repository with `frontend` as the root directory. Set `VITE_SOCKET_URL` to the API address, such as `https://medaxis-api-xmfy.onrender.com`.
 4. If Render gave the API another address, change it in `frontend/vercel.json`.
 5. Set `WEB_ORIGIN` on Render to the Vercel address.
 
