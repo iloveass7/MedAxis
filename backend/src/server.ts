@@ -12,6 +12,8 @@ import { noOutbox, startOutbox } from './modules/notifications/outbox.js';
 import { seedActivity } from './seed/demo-activity.js';
 import { seedHistory } from './seed/demo-history.js';
 import { seedDemo } from './seed/demo.js';
+import { seedMore } from './seed/demo-more.js';
+import { seedToday } from './seed/demo-today.js';
 
 const env = loadEnv();
 const logger = createLogger(env.LOG_LEVEL);
@@ -43,19 +45,32 @@ if (env.DEMO_DATA) {
       // Missing examples should not keep the site from starting.
       logger.error({ err: error }, 'Demo activity failed');
     });
-  // Keeps a demo site that runs for days supplied with new sessions.
-  setInterval(() => {
-    seedDemo(ctx).catch((error: unknown) => logger.error({ err: error }, 'Demo data failed'));
-  }, DAY_MS / 24).unref();
 }
 
 ctx.outbox = startOutbox(ctx);
+
+/** Keeps a demo site supplied with new sessions and a fresh working day. */
+async function refreshDemo(): Promise<void> {
+  try {
+    await seedDemo(ctx);
+    await seedMore(ctx);
+    await seedToday(ctx);
+  } catch (error) {
+    logger.error({ err: error }, 'Demo data failed');
+  }
+}
 
 server.on('error', (error) => {
   logger.fatal({ err: error }, 'API could not start');
   process.exit(1);
 });
-server.listen(env.PORT, () => logger.info({ port: env.PORT }, 'API started'));
+server.listen(env.PORT, () => {
+  logger.info({ port: env.PORT }, 'API started');
+  if (!env.DEMO_DATA) return;
+  // After the start, so nobody waits for it when a sleeping server wakes up.
+  void refreshDemo();
+  setInterval(() => void refreshDemo(), DAY_MS / 24).unref();
+});
 
 let stopping = false;
 function shutDown(signal: string) {
