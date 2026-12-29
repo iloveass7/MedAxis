@@ -14,6 +14,7 @@ import {
   Phone,
   ReceiptText,
   ScrollText,
+  Stethoscope,
   Search,
   UserRound,
   UsersRound,
@@ -36,6 +37,7 @@ interface NavItem {
 
 /** Hides pages a role cannot use. The API enforces the same rules on every request. */
 export const navItems: NavItem[] = [
+  { to: '/overview', label: 'Doctors', icon: Stethoscope, roles: ['PATIENT'] },
   {
     to: '/doctors',
     label: 'Find a doctor',

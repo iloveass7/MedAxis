@@ -14,11 +14,9 @@ import {
 import { apiGet } from '../../lib/api';
 import { formatDate, formatSerial, formatTime } from '../../lib/format';
 import { useLiveSessions } from '../../lib/live';
-import type { AppointmentStatus, MyAppointment } from '../../lib/types';
+import type { MyAppointment } from '../../lib/types';
+import { isActive } from './active';
 import { ReviewModal } from './ReviewModal';
-
-const activeStatuses: AppointmentStatus[] = ['BOOKED', 'CHECKED_IN', 'IN_CONSULTATION', 'SKIPPED'];
-const isActive = (appointment: MyAppointment) => activeStatuses.includes(appointment.status);
 
 function AppointmentRow({ appointment }: { appointment: MyAppointment }) {
   const { session } = appointment;

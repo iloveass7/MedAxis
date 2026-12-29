@@ -1,127 +1,23 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Clock, MapPin } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
+import { DoctorAvatar } from '../../components/DoctorAvatar';
 import { Rating } from '../../components/Rating';
 import {
-  Badge,
   Button,
+  buttonClass,
   Card,
   Empty,
   Input,
-  Modal,
   PageHeader,
   QueryView,
   Select,
 } from '../../components/ui';
-import { apiGet, apiPost } from '../../lib/api';
-import { useAuth } from '../../lib/auth';
-import { dhakaDay, formatDate, formatMoney, formatSerial, formatTime } from '../../lib/format';
+import { apiGet } from '../../lib/api';
+import { dhakaDay, formatMoney } from '../../lib/format';
 import { LIVE_BACKUP_MS } from '../../lib/live';
 import type { Branch, DoctorResult, OpenSession } from '../../lib/types';
-import { useAction } from '../../lib/useAction';
-import { DoctorReviewsModal } from './DoctorReviewsModal';
-
-const dayLabel = (startsAt: string) =>
-  dhakaDay(startsAt) === dhakaDay() ? 'Today' : formatDate(startsAt);
-
-function BookModal({
-  doctor,
-  session,
-  onClose,
-}: {
-  doctor: DoctorResult;
-  session: OpenSession;
-  onClose: () => void;
-}) {
-  const navigate = useNavigate();
-  // One key per opened form, so pressing twice or retrying books only once.
-  const [idempotencyKey] = useState(() => crypto.randomUUID());
-  const book = useAction(
-    () =>
-      apiPost<{ id: string; serialNo: number }>(
-        `/sessions/${session.id}/appointments`,
-        {},
-        idempotencyKey,
-      ),
-    { success: 'Your serial is booked', onSuccess: ({ id }) => navigate(`/appointments/${id}`) },
-  );
-  return (
-    <Modal title={`Book ${doctor.name}`} onClose={onClose}>
-      <dl className="grid grid-cols-[7rem_1fr] gap-y-2.5">
-        <dt className="text-on-surface-variant">When</dt>
-        <dd className="font-semibold">
-          {dayLabel(session.startsAt)}, {formatTime(session.startsAt)} to{' '}
-          {formatTime(session.endsAt)}
-        </dd>
-        <dt className="text-on-surface-variant">Where</dt>
-        <dd className="font-semibold">
-          {session.branch.name}
-          {session.room && `, room ${session.room}`}
-        </dd>
-        <dt className="text-on-surface-variant">Fee</dt>
-        <dd className="font-semibold">{formatMoney(doctor.feePaisa)}, paid at the counter</dd>
-      </dl>
-      <p className="bg-surface-low text-on-surface-variant mt-4 rounded-md p-3">
-        You will get the next free serial
-        {session.nextSerial && `, about ${formatSerial(session.nextSerial)}`}. The number is final
-        once booked.
-      </p>
-      <div className="mt-5 flex justify-end gap-2">
-        <Button variant="secondary" onClick={onClose}>
-          Go back
-        </Button>
-        <Button busy={book.isPending} onClick={() => book.mutate()}>
-          Confirm booking
-        </Button>
-      </div>
-    </Modal>
-  );
-}
-
-function SessionRow({
-  session,
-  canBook,
-  onBook,
-}: {
-  session: OpenSession;
-  canBook: boolean;
-  onBook: () => void;
-}) {
-  return (
-    <li className="bg-surface-low flex items-center justify-between gap-3 rounded-lg p-3">
-      <div className="min-w-0">
-        <p className="flex items-center gap-1.5 text-xs font-semibold">
-          <Clock className="size-3.5 shrink-0" aria-hidden="true" />
-          {dayLabel(session.startsAt)}, {formatTime(session.startsAt)} to{' '}
-          {formatTime(session.endsAt)}
-        </p>
-        <p className="text-on-surface-variant mt-1 flex items-center gap-1.5 text-xs">
-          <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-          {session.branch.name}
-          {session.distanceKm ? ` · ${session.distanceKm} km away` : ''}
-        </p>
-        <p className="mt-1.5 flex flex-wrap gap-1.5">
-          <Badge
-            tone={
-              session.placesLeft === 0 ? 'error' : session.placesLeft < 4 ? 'warning' : 'success'
-            }
-          >
-            {session.placesLeft === 0 ? 'Full' : `${session.placesLeft} places left`}
-          </Badge>
-          {session.delayMinutes > 0 && (
-            <Badge tone="warning">{session.delayMinutes} min late</Badge>
-          )}
-        </p>
-      </div>
-      {canBook && (
-        <Button size="sm" disabled={session.placesLeft === 0} onClick={onBook}>
-          Book
-        </Button>
-      )}
-    </li>
-  );
-}
+import { SessionRow, useBooking } from './SessionBooking';
 
 function DoctorCard({
   doctor,
@@ -135,7 +31,6 @@ function DoctorCard({
   onBook: (session: OpenSession) => void;
 }) {
   const [showAll, setShowAll] = useState(false);
-  const [readingReviews, setReadingReviews] = useState(false);
   const matching = doctor.sessions.filter((session) => session.matches);
   const onlyAlternatives = filtered && matching.length === 0 && doctor.sessions.length > 0;
   const list = showAll || onlyAlternatives ? doctor.sessions : matching;
@@ -143,19 +38,20 @@ function DoctorCard({
 
   return (
     <Card className="flex h-full flex-col">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold">{doctor.name}</h2>
+      <div className="flex items-start gap-3">
+        <DoctorAvatar doctor={doctor} closeUp className="size-14 rounded-lg text-lg" />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-base font-semibold">
+            <Link to={`/doctors/${doctor.id}`} className="rounded-sm hover:underline">
+              {doctor.name}
+            </Link>
+          </h2>
           <p className="text-xs font-semibold text-teal-700">{doctor.specialty}</p>
           <p className="text-on-surface-variant mt-0.5 font-mono text-xs">{doctor.bmdcNumber}</p>
           {doctor.rating && (
-            <button
-              type="button"
-              onClick={() => setReadingReviews(true)}
-              className="mt-1 cursor-pointer rounded-sm hover:underline"
-            >
+            <p className="mt-1">
               <Rating {...doctor.rating} />
-            </button>
+            </p>
           )}
         </div>
         <p className="font-semibold tabular-nums">{formatMoney(doctor.feePaisa)}</p>
@@ -192,9 +88,13 @@ function DoctorCard({
           </Button>
         )}
       </div>
-      {readingReviews && (
-        <DoctorReviewsModal doctor={doctor} onClose={() => setReadingReviews(false)} />
-      )}
+      <Link
+        to={`/doctors/${doctor.id}`}
+        aria-label={`View the profile of ${doctor.name}`}
+        className={buttonClass('secondary', 'sm') + ' mt-4 w-full'}
+      >
+        View profile
+      </Link>
     </Card>
   );
 }
@@ -202,14 +102,10 @@ function DoctorCard({
 const noFilters = { search: '', specialty: '', branchId: '', date: '' };
 
 export function DoctorsPage() {
-  const { user } = useAuth();
-  const navigate = useNavigate();
+  const { canBook, book, form } = useBooking();
   // Cancellation emails link here with the doctor already searched for.
   const [params] = useSearchParams();
   const [filters, setFilters] = useState({ ...noFilters, search: params.get('search') ?? '' });
-  const [booking, setBooking] = useState<{ doctor: DoctorResult; session: OpenSession } | null>(
-    null,
-  );
   const deferred = useDeferredValue(filters);
 
   const branches = useQuery({
@@ -281,16 +177,8 @@ export function DoctorsPage() {
                   <DoctorCard
                     doctor={doctor}
                     filtered={Boolean(filters.branchId || filters.date)}
-                    canBook={!user || user.role === 'PATIENT'}
-                    onBook={(session) =>
-                      user
-                        ? setBooking({ doctor, session })
-                        : navigate('/login', {
-                            state: {
-                              from: `/doctors?${new URLSearchParams({ search: doctor.name })}`,
-                            },
-                          })
-                    }
+                    canBook={canBook}
+                    onBook={(session) => book(doctor, session)}
                   />
                 </li>
               ))}
@@ -298,7 +186,7 @@ export function DoctorsPage() {
           )
         }
       </QueryView>
-      {booking && <BookModal {...booking} onClose={() => setBooking(null)} />}
+      {form}
     </>
   );
 }
