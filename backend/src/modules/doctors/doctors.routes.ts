@@ -11,6 +11,7 @@ import { findRatings } from '../reviews/ratings.js';
 const SEARCH_DAYS = 7;
 
 const searchSchema = z.object({
+  doctorId: idSchema.optional(),
   search: z.string().trim().max(100).optional(),
   specialty: z.string().trim().max(100).optional(),
   branchId: idSchema.optional(),
@@ -57,7 +58,7 @@ export function doctorRoutes({ db }: AppContext): Router {
    * date come first, then alternatives by day and by distance from that branch.
    */
   router.get('/', async (req, res) => {
-    const { search, specialty, branchId, date } = searchSchema.parse(req.query);
+    const { doctorId, search, specialty, branchId, date } = searchSchema.parse(req.query);
     const now = new Date();
     const from = date && date > dhakaDay(now) ? dhakaTime(date) : now;
     const contains = { contains: search, mode: 'insensitive' as const };
@@ -65,6 +66,7 @@ export function doctorRoutes({ db }: AppContext): Router {
     const [doctors, chosenBranch] = await Promise.all([
       db.doctor.findMany({
         where: {
+          id: doctorId,
           specialty,
           staff: { user: { status: 'ACTIVE' } },
           OR: search ? [{ specialty: contains }, { staff: { name: contains } }] : undefined,

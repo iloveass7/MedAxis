@@ -179,6 +179,15 @@ describe('finding a doctor', () => {
     });
     expect((await search(empty.id)).sessions[0]).toMatchObject({ id: session.id, matches: false });
   });
+
+  it('opens one doctor by ID, but not one who is suspended', async () => {
+    const [{ doctor }] = await Promise.all([createClinic(), createClinic()]);
+    const open = async () =>
+      (await request(app).get(`/api/doctors?doctorId=${doctor.doctorId}`).expect(200)).body;
+    expect(await open()).toMatchObject([{ id: doctor.doctorId }]);
+    await db.user.update({ where: { id: doctor.userId }, data: { status: 'SUSPENDED' } });
+    expect(await open()).toEqual([]);
+  });
 });
 
 describe('patients at the desk', () => {
