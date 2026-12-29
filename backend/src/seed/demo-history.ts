@@ -5,7 +5,7 @@ import { nextPatientCode } from '../modules/patients/patients.service.js';
 
 const HISTORY_DAYS = 14;
 
-const names = [
+export const historyNames = [
   'Abdul Karim',
   'Shirin Akter',
   'Jamal Uddin',
@@ -35,7 +35,7 @@ const comments = [
 ];
 
 /** The same sequence each time, so every demo site looks alike. */
-function numbers(seed: number) {
+export function numbers(seed: number) {
   let state = seed;
   return (below: number) => {
     state = (state * 48_271) % 2_147_483_647;
@@ -68,7 +68,7 @@ export async function seedHistory({ db, logger }: AppContext): Promise<void> {
         orderBy: { email: 'asc' },
       });
       const patientIds = signInPatients.map(({ id }) => id);
-      for (const [index, name] of names.entries()) {
+      for (const [index, name] of historyNames.entries()) {
         const { id } = await tx.patient.create({
           data: {
             patientCode: await nextPatientCode(tx),

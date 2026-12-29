@@ -111,7 +111,8 @@ export function labRoutes(ctx: AppContext): Router {
     const [groups, items] = await Promise.all([
       db.labOrderItem.groupBy({ by: ['stage'], where: { order }, _count: true }),
       db.labOrderItem.findMany({
-        where: { order, stage },
+        // Finished tests are shown only when asked for, so they never push out open work.
+        where: { order, stage: stage ?? { not: 'DELIVERED' } },
         // Oldest first, so nothing is forgotten at the bottom.
         orderBy: { order: { createdAt: stage && isReleased(stage) ? 'desc' : 'asc' } },
         take: 100,

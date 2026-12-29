@@ -225,6 +225,19 @@ describe('protection', () => {
     }
   });
 
+  it('keeps finished tests out of the work list until they are asked for', async () => {
+    const [lab, patient] = await Promise.all([createLab(), createPatient()]);
+    const finished = await approvedTest(lab, patient.patientId);
+    expect((await act(lab.desk.api, finished, 'hand-over')).status).toBe(204);
+    const open: string = (await order(lab.desk.api, patient.patientId)).body.items[0].id;
+    const listed = async (query = '') =>
+      (await lab.technician.api.get(`/lab/items${query}`).expect(200)).body.items.map(
+        (item: { id: string }) => item.id,
+      );
+    expect(await listed()).toEqual([open]);
+    expect(await listed('?stage=DELIVERED')).toEqual([finished]);
+  });
+
   it('orders once when the request is repeated at the same moment', async () => {
     const [lab, patient] = await Promise.all([createLab(), createPatient()]);
     const key = randomUUID();
